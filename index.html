@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora St-Jo, le tutorat entre lycéens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&family=Inter:wght@400;700&family=JetBrains+Mono&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230D1B17%22/%3E%3Cpath%20d%3D%22M12%2052L27.5%2014C28.3%2012%2030.2%2011%2032%2011C33.8%2011%2035.7%2012%2036.5%2014L41%2025M46.5%2038.5L52%2052%22%20stroke%3D%22%23F7F7F5%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M21%2043L49%2018M49%2018H36M49%2018V31%22%20stroke%3D%22%238CE68C%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--card:#111622;--bd:rgba(255,255,255,.08);--mute:#94a3b8;--blue:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 Inter,system-ui,sans-serif;color:#e8edf5;background:#090c12 radial-gradient(circle at 75% 0,#111827,transparent 60%) fixed}
+nav,main{max-width:1040px;margin:auto;padding:16px 20px}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid var(--bd);font-size:13px}
+nav a{color:var(--mute);text-decoration:none}nav a[aria-current]{color:#fff}nav .end{margin-left:auto}
+main{min-height:85vh}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;letter-spacing:-.02em}h2{font-size:1.1rem;margin-top:36px}
+em{font:italic 400 1.1em 'Instrument Serif',serif;color:#fff}
+.mono,.num{font-family:'JetBrains Mono',monospace}.mute,.mono{color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;margin:12px 0}
+.hero,.three{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center}
+.three{gap:0;align-items:start;border-top:1px solid var(--bd);margin-top:48px}.three div{padding:18px;border-left:1px solid var(--bd)}
+.num{font-size:2.4rem;color:#fff;display:block}
+.seal{width:54px;height:54px;border:1px solid var(--blue);transform:rotate(45deg);margin:16px 12px;box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--blue)}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:99px;padding:2px 10px;margin:2px;font-size:12px}
+.ok{color:#10b981;border-color:#10b981}
+label{display:block;margin-top:12px}
+input,select,textarea{font:inherit;color:#e8edf5;background:#0c111b;border:1px solid var(--bd);border-radius:6px;padding:9px}
+input:not([type=checkbox]),select,textarea{width:100%}
+summary{cursor:pointer;background:#0c111b;border:1px solid var(--bd);border-radius:6px;padding:9px}
+.slot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:8px}
+button,.btn{display:inline-block;font:600 14px Inter,sans-serif;background:#3b82f6;color:#fff;border:1px solid transparent;border-radius:6px;padding:10px 18px;margin:14px 8px 0 0;cursor:pointer;text-decoration:none}
+.white{background:#fff;color:#000}.ghost{background:none;border-color:var(--bd);color:#e8edf5}
+.msg{color:var(--blue);font-weight:700}
+#cert{position:fixed;inset:0;overflow:auto;background:#000d;z-index:9;text-align:center}
+.sheet{position:relative;width:297mm;height:210mm;margin:12px auto;background:#faf9f6;color:#334155;font-family:Georgia,serif;overflow:hidden}
+.f1,.f2{position:absolute;inset:12mm;border:2px solid #1e293b}.f2{inset:15mm;border:.75px solid #64748b}
+.in{position:absolute;inset:18mm 20mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.in p{margin:0}.in img{height:22mm;mix-blend-mode:multiply}.logo{height:22mm;display:flex;align-items:center;color:#0f172a;font-size:14pt}
+.lab{font:9pt Inter,sans-serif;letter-spacing:2px;color:#475569}
+.in h3{margin:0;font:700 22pt 'Playfair Display',Georgia,serif;color:#0f172a}.in hr{width:140mm;border:0;border-top:1px solid #cbd5e1;margin:0}
+.name{font-size:19pt;font-weight:700;color:#0f172a}
+.signs{display:flex;gap:20mm}.signs div{width:105mm;height:36mm;background:#fff;border:1px solid #94a3b8;padding-top:2mm;line-height:1.3}
+.signs b{display:block;font-size:9.5pt;color:#0f172a}.signs i{font-size:8.5pt;color:#475569}
+.foot{font:8pt 'JetBrains Mono',monospace;color:#64748b}
+.spec{position:absolute;top:44%;left:0;width:100%;transform:rotate(-20deg);font:700 60pt Inter,sans-serif;color:#b91c1c26}
+.box{background:rgba(17,22,34,.72);backdrop-filter:blur(12px);border-radius:16px;padding:24px}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:700}h1{font-size:clamp(2.4rem,7vw,4.6rem);letter-spacing:-.045em;margin:.4em 0}
+nav{position:sticky;top:0;z-index:5;background:#090c12d9;backdrop-filter:blur(14px);max-width:none;padding:18px max(20px,calc(50% - 500px))}
+main{padding-top:48px}.hero{min-height:70vh;gap:56px}.mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.kicker{border-bottom:1px solid var(--bd);padding-bottom:10px}.btn,button{border-radius:99px;padding:12px 22px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11px}.three{margin-top:96px}.three div{padding:28px 22px}
+.glow{box-shadow:0 40px 90px -40px #3b82f6aa}
+.mini{display:flex;flex-direction:column;align-items:center;background:#faf9f6;color:#0f172a;border:2px solid #1e293b;outline:1px solid #64748b;outline-offset:-7px;padding:28px 18px;margin:16px 0;font-family:Georgia,serif}
+.mini .num{color:#0f172a}.mini .seal{border-color:#1e293b;box-shadow:inset 0 0 0 6px #faf9f6,inset 0 0 0 7px #1e293b}
+@media print{@page{size:A4 landscape;margin:0}body{background:none}nav,main,#cert>button{display:none}#cert{position:static;overflow:visible;background:none}.sheet{margin:0;zoom:1!important;height:209.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+:root{--bg:#0D1B17;--card:#14171A;--ink:#F3F4F6;--mute:#9CA3AF;--bd:rgba(255,255,255,.08);--acc:#8CE68C;--blue:#8CE68C;--sh:none}
+:root[data-theme=light]{color-scheme:light;--bg:#F3F6F4;--card:#FFF;--ink:#0B0D0E;--mute:#4B5563;--bd:rgba(11,13,14,.1);--acc:#15803D;--blue:#15803D;--sh:0 4px 20px rgba(0,0,0,.03)}
+body{color:var(--ink);background:var(--bg) radial-gradient(circle at 80% 0,color-mix(in srgb,var(--acc) 12%,transparent),transparent 55%) fixed}
+nav{background:color-mix(in srgb,var(--bg) 88%,transparent);align-items:center}nav a[aria-current],.num,em{color:var(--ink)}
+nav .brand{color:var(--ink);font-weight:700}nav button{margin:0;padding:6px 10px;background:none;color:var(--ink);border:0;font-weight:400;font-size:13px}
+h1,h2,h3{letter-spacing:-.03em}h1{line-height:1.05}em{font:inherit;color:var(--acc)}.mono.acc{color:var(--acc)}
+.box{background:var(--card);border-radius:12px;box-shadow:var(--sh)}
+input,select,textarea,summary{color:var(--ink);background:var(--card)}
+button,.btn{background:var(--acc);color:#fff}.ghost{background:none;color:var(--ink)}
+.white{background:var(--acc);color:#fff}
+.glow{box-shadow:0 40px 90px -50px var(--acc)}
+.three{border:0;gap:14px;margin-top:24px}.three div{background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.split{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:end;margin-top:96px}
+.cgu h3{margin-top:28px;font-size:1rem}
+nav a.btn{color:#fff;margin:0;padding:6px 14px}#cert .ghost{color:#fff}
+button,.btn,.white,nav a.btn{background:#8CE68C;color:#0D1B17}.ghost{background:none;color:var(--ink)}nav button{background:none;color:var(--ink)}#cert .ghost{color:#fff}
+</style></head><body>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<nav id="nav"></nav><main id="app">Chargement…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://yryvhdkvjrqeuoccqafv.supabase.co','sb_publishable_S82AXJ_SPjM9GHMhtzH6ng_aPsjATiB');
+let user=null,me=null,admin=false,msg='';
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
+const field=(id,l,v='',type='text')=>`<label for="${id}">${l}</label><input id="${id}" type="${type}" value="${esc(v)}">`;
+const CLASSES=['2A','2B','2C','2D','1A','1B','1C','TA','TB','TC'];
+const M={
+'2':'Français,Maths,Anglais,Allemand,Espagnol,Histoire-géo,Physique-chimie,EPS,SES,SVT,SNT,EMC,Voltaire,Cambridge,Dual Diploma',
+'1':'Français,Anglais,Allemand,Espagnol,Histoire-géo,EPS,EMC,ES maths,ES PC,ES SVT,maths spé,PC spé,SVT spé,AMC spé,HLP spé,SES spé,HGGSP spé,Japonais,Cambridge,Dual Diploma',
+'T':'Philo,Anglais,Allemand,Espagnol,Histoire-géo,EPS,EMC,ES maths,ES PC,ES SVT,maths spé,PC spé,SVT spé,AMC spé,HLP spé,SES spé,HGGSP spé,Japonais,Dual Diploma,Maths expertes,Maths complémentaires,DGEMC,TOEIC'};
+const split=t=>(t||'').split(',').map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!=='aucune');
+const NIV={'2':'2nde','1':'1ère','T':'Tle'};
+const LOWER={'2':[],'1':['2'],'T':['1','2']};
+const HEURES=['8h30','9h25','10h20','10h35','11h30','12h25','12h45','13h40','14h35','15h30','15h45','16h40','17h35'];
+function menu(id,label,classe,value){
+ const sel=split(value),all=classe?M[classe[0]].split(',').concat(id==='good'?LOWER[classe[0]].flatMap(n=>M[n].split(',').map(m=>m+' ('+NIV[n]+')')):[]):[],on=all.filter(m=>sel.includes(m));
+ return `<label>${label}</label><details id="${id}"><summary>${esc(on.join(', ')||'Aucune')}</summary>${all.length?`<label><input type="checkbox" value="" ${on.length?'':'checked'}> Aucune</label>`+all.map(m=>`<label><input type="checkbox" value="${m}" ${on.includes(m)?'checked':''}> ${m}</label>`).join(''):'<p>Choisissez d’abord votre classe.</p>'}</details>`;
+}
+const menus=(c,g,n)=>menu('good','Matières où je suis à l’aise',c,g)+menu('need','Matières où j’ai besoin d’aide',c,n);
+const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value).filter(Boolean).join(', ')||'Aucune';
+const identity=p=>{const c=CLASSES.includes(p.classe)?p.classe:'';return field('prenom','Prénom',p.prenom)+field('nom','Nom',p.nom)+`<label for="classe">Classe</label><select id="classe"><option value="">Choisir…</option>${CLASSES.map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select><div id="menus">${menus(c,p.good,p.need)}</div>`};
+const readIdentity=()=>{if(!val('classe'))throw Error('Choisissez votre classe.');const n=picked('need').split(', ');if(picked('good').split(', ').some(x=>x!=='Aucune'&&n.includes(x)))throw Error('Une matière ne peut pas être à la fois « à l’aise » et « besoin d’aide ».');return{prenom:val('prenom'),nom:val('nom'),classe:val('classe'),good:picked('good'),need:picked('need')}};
+document.addEventListener('change',e=>{
+ if(e.target.id==='classe'){$('menus').innerHTML=menus(e.target.value,picked('good'),picked('need'));return}
+ const d=e.target.closest('details');if(!d)return;
+ d.querySelectorAll('input').forEach(i=>{if(e.target.value?!i.value:i.value)i.checked=false});
+ if(!d.querySelector('input:checked'))d.querySelector('input').checked=true;
+ d.querySelector('summary').textContent=picked(d.id);
+ if(e.target.checked&&e.target.value){const o=$(d.id==='good'?'need':'good');o.querySelectorAll('input:checked').forEach(i=>{if(i.value===e.target.value)i.checked=false});if(!o.querySelector('input:checked'))o.querySelector('input').checked=true;o.querySelector('summary').textContent=picked(o.id)}
+});
+const ERREURS=[
+ [/invalid login credentials/i,'Email ou mot de passe incorrect.'],
+ [/already (been )?registered|already exists/i,'Un compte existe déjà avec cet email.'],
+ [/email not confirmed/i,'Confirmez d’abord votre email.'],
+ [/password should be|weak password|valid password/i,'Mot de passe trop court ou trop faible (6 caractères minimum).'],
+ [/email address.*invalid|invalid.*email|validate email|missing email|anonymous sign/i,'Saisissez une adresse email valide.'],
+ [/rate limit|security purposes|too many/i,'Trop de tentatives : réessayez dans quelques minutes.'],
+ [/failed to fetch|networkerror|load failed/i,'Connexion impossible : vérifiez votre réseau.'],
+ [/profils_matieres_distinctes/i,'Une matière ne peut pas être à la fois « à l’aise » et « besoin d’aide ».'],
+ [/jwt|session/i,'Votre session a expiré : reconnectez-vous.']];
+const fr=e=>{const t=e?.message||'';const m=ERREURS.find(([r])=>r.test(t));if(m)return m[1];
+ return (e instanceof Error&&e.name==='Error')||e?.code==='P0001'?t:'Une erreur est survenue. Réessayez.'};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+
+// Jours de cours 2027 (hors week-ends, vacances et fériés)
+const JOURS={
+'2027-1':'4 5 6 7 8 11 12 13 14 15 18 19 20 21 22 25 26 27 28 29',
+'2027-2':'1 2 3 4 5 22 23 24 25 26',
+'2027-3':'1 2 3 4 5 8 9 10 11 12 15 16 17 18 19 22 23 24 25 26 30 31',
+'2027-4':'1 2 19 20 21 22 23 26 27 28 29 30',
+'2027-5':'3 4 5 10 11 12 13 14 18 19 20 21 24 25 26 27 28 31',
+'2027-6':'1 2 3 4 7 8 9 10 11 14 15 16 17 18 21 22 23 24 25 28 29 30'};
+function slot(i){
+ const auj=new Date();auj.setHours(23,59,59,999);
+ const days=Object.entries(JOURS).map(([cle,liste])=>{const [y,m]=cle.split('-').map(Number);const opts=liste.split(' ').map(j=>new Date(y,m-1,+j,12)).filter(d=>d>auj).map(d=>`<option value="${y}-${m}-${d.getDate()}">${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</option>`).join('');return opts?`<optgroup label="${new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}">${opts}</optgroup>`:''}).join('');
+ const hours=(t,l)=>`<select class="${t}" aria-label="${l} ${i}"><option value="">${l}</option>${HEURES.map((h,n)=>`<option value="${n}">${h}</option>`).join('')}</select>`;
+ return `<div class="slot"><select class="jour" aria-label="Jour ${i}"><option value="">Jour ${i}</option>${days}</select>${hours('debut','Début')}${hours('fin','Fin')}</div>`;
+}
+function readSlots(){
+ const starts=[],ends=[];
+ document.querySelectorAll('.slot').forEach(r=>{
+  const [j,a,b]=['jour','debut','fin'].map(c=>r.querySelector('.'+c).value);
+  if(!j&&!a&&!b)return;
+  if(!j||a===''||b==='')throw Error('Complétez le jour, le début et la fin de chaque créneau.');
+  if(+b<=+a)throw Error('La fin doit être après le début.');
+  const at=n=>{const [y,m,d]=j.split('-').map(Number),[h,mn]=HEURES[n].split('h').map(Number);return new Date(y,m-1,d,h,mn).toISOString()};
+  starts.push(at(a));ends.push(at(b));
+ });
+ if(!starts.length)throw Error('Indiquez au moins un créneau.');
+ return{horaires:starts,fins:ends};
+}
+const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h');
+const creneau=(a,b)=>date(a).replace(':','h')+(b?' à '+heure(b):'');
+const duree=m=>Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+async function request(kind){
+ const tutor=kind==='aider';
+ const opts=((tutor?me.good:me.need)||'').split(',').map(x=>x.trim()).filter(x=>x&&x.toLowerCase()!=='aucune');
+ let h=`<h1>${tutor?'Aider un élève':'Trouver un tuteur'}</h1>`;
+ if(!opts.length)return h+'<p>Ajoutez d’abord une matière dans <a href="#profil">Mon profil</a>.</p>';
+ h+=`<div class="box"><label for="mat">Matière</label><select id="mat">${opts.map(o=>`<option>${esc(o.includes('(')?o:o+' ('+NIV[me.classe[0]]+')')}</option>`).join('')}</select><p>Mes disponibilités (6 au maximum)</p>${[1,2,3,4,5,6].map(slot).join('')}<label for="lieu">Lieu</label><select id="lieu"><option>Foyer</option><option>CDI</option><option>Salle de permanence</option></select>${tutor?'':'<label><input type="checkbox" id="urg"> Besoin urgent (priorité aux tuteurs les plus expérimentés)</label><label><input type="checkbox" id="deep"> Aller plus loin (priorité aux classes plus avancées)</label>'}<button data-a="send" data-k="${kind}">Envoyer</button></div>`;
+ ok(await db.from('demandes').select('*').eq('kind',kind).order('id')).forEach(d=>h+=`<div class="box">${esc(d.matiere)}, ${esc(d.lieu)}<br>${d.horaires.map((h,i)=>creneau(h,d.fins?.[i])).join('<br>')}<br><button data-a="del" data-id="${d.id}">Retirer</button></div>`);
+ return h;
+}
+const SPECIMEN=true;
+const mins=s=>s.fin?(new Date(s.fin)-new Date(s.debut))/60000:60;
+async function stats(){
+ const all=ok(await db.from('seances').select('*').or(`tuteur.eq.${user.id},eleve.eq.${user.id}`).order('debut'));
+ const done=all.filter(x=>x.tuteur===user.id&&x.tuteur_ok&&x.eleve_ok&&!x.annulee);
+ return{all,m:done.reduce((t,x)=>t+mins(x),0),n:new Set(done.map(x=>x.eleve)).size,wait:all.filter(x=>!x.annulee&&!(x.tuteur_ok&&x.eleve_ok)).length};
+}
+const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+const figures=d=>`<div class="three"><div><span class="num">${duree(d.m)}</span>validées</div><div><span class="num">${d.n}</span>${d.n>1?'élèves accompagnés':'élève accompagné'}</div><div><span class="num">${d.wait}</span>${d.wait>1?'séances':'séance'} à valider</div></div>`;
+const pages={
+ mentions:async()=>`<h1>Qui <em>sommes-nous</em></h1><div class="box"><p>Agora St-Jo est née d’une conviction simple : au sein d’un établissement exigeant comme le Collège Lycée Saint-Joseph, la réussite individuelle gagne en force lorsqu’elle s’appuie sur la solidarité entre pairs. Conçue par des élèves pour les élèves, la plateforme vise à structurer l’entraide quotidienne et à reconnaître officiellement l’engagement bénévole de chacun.</p>
+<h2>L’équipe fondatrice</h2>
+<h3>Adam Abed</h3><p class="mono">Fondateur · Conception, Architecture &amp; Développement</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences exactes (mathématiques et physique-chimie), les institutions publiques et la musique classique, Adam a imaginé et développé l’intégralité de la plateforme Agora St-Jo. Engagé de longue date dans la transmission et l’art oratoire au sein de l’établissement, il pilote la conception technique, la sécurité des données et le déploiement du dispositif auprès de la communauté éducative.</p>
+<h3>Reda Ben Hamza Habche</h3><p class="mono">Cofondateur · Coordination Pédagogique &amp; Vie Lycéenne</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences du vivant, la biologie et les enjeux humains contemporains, Reda co-pilote le développement pédagogique d’Agora St-Jo. Partenaire de laboratoire et complice intellectuel d’Adam au quotidien, il veille à l’adéquation de la plateforme avec les besoins concrets des élèves, à l’animation du réseau de tuteurs et à la qualité de l’accompagnement entre pairs.</p>
+<h2>Notre démarche</h2><p>Agora St-Jo repose sur une alliance entre rigueur méthodologique et bienveillance : offrir à chaque élève rencontrant une difficulté ponctuelle un relais accessible dans un cadre encadré, tout en permettant aux tuteurs volontaires de valoriser concrètement leur sens des responsabilités et leur esprit de service.</p></div>
+<h2>Patch notes</h2><div class="box"></div><h2>Conditions Générales d’Utilisation (CGU) — Plateforme Agora St-Jo</h2><div class="box cgu"><p class="mute">Dernière mise à jour : 31 décembre 2026</p>
+<h3>Article 1 — Objet de la plateforme</h3><p>La plateforme Agora St-Jo (accessible à l’adresse ${location.origin}) est un service numérique non lucratif et entièrement gratuit de mise en relation entre élèves du Collège Lycée Saint-Joseph (ci-après « l’Établissement »), destiné à organiser des séances de tutorat scolaire bénévole par les pairs et à en certifier l’accomplissement.</p>
+<h3>Article 2 — Accès au service et inscription</h3><p>1. Public autorisé : L’accès à la plateforme est strictement réservé aux élèves régulièrement inscrits au sein de l’Établissement ainsi qu’aux membres habilités de l’équipe éducative et de direction.</p><p>2. Code d’accès et authentification : L’inscription requiert la saisie d’une adresse électronique valide, la création d’un mot de passe personnel et le renseignement du code d’accès communiqué par l’Établissement. Chaque utilisateur s’engage à fournir des informations exactes (nom, prénom, classe) et à préserver la confidentialité de ses identifiants.</p><p>3. Gratuité absolue : Le tutorat dispensé via Agora St-Jo repose exclusivement sur le bénévolat et l’entraide. Toute forme de rémunération financière ou de contrepartie matérielle entre élèves est strictement prohibée.</p>
+<h3>Article 3 — Fonctionnement du tutorat et règles de sécurité</h3><p>1. Propositions et mises en relation : Les élèves volontaires (« Tuteurs ») publient leurs disponibilités par matière et par créneau horaire. Lorsqu’un élève (« Tutoré ») réserve un créneau, un identifiant unique de session à six (6) chiffres est généré automatiquement.</p><p>2. Lieux autorisés : Afin de garantir la sécurité des élèves et le respect du règlement intérieur de l’Établissement, les séances de tutorat doivent obligatoirement se dérouler dans l’enceinte du lycée, sur les heures d’ouverture et dans les espaces dédiés validés par la vie scolaire :</p><ul><li>Le Centre de Documentation et d’Information (CDI) ;</li><li>Le Foyer des lycéens ;</li><li>Les salles de permanence autorisées.</li></ul><p>3. Comportement : Les utilisateurs s’engagent à adopter une attitude respectueuse, bienveillante et studieuse, conforme à la charte de vie de l’Établissement. Tout manquement ou propos inapproprié entraîne la suspension immédiate du compte.</p>
+<h3>Article 4 — Validation des séances et délivrance du Certificat Parcoursup</h3><p>1. Double validation anti-fraude : Une séance d’une heure n’est comptabilisée qu’après sa réalisation effective, au moyen de la saisie croisée de l’identifiant unique à six (6) chiffres par le Tuteur et le Tutoré sur leurs espaces respectifs.</p><p>2. Authenticité et sanctions : Toute tentative de validation fictive, de partage frauduleux de codes ou de falsification des compteurs d’heures entraînera l’annulation immédiate des certificats émis, la suppression du compte et un signalement auprès de la direction de l’Établissement.</p><p>3. Valeur du certificat : Le certificat généré au format PDF récapitule le volume d’heures certifiées et le nombre d’élèves accompagnés. Il comporte un identifiant unique vérifiable en ligne (${location.host}/#verifier). Sa délivrance officielle sans mention « Spécimen » est soumise à la validation de la direction de l’Établissement.</p><p>4. Vérification : Seule la vérification en ligne fait foi. L’annulation d’une séance validée entraîne l’annulation des certificats qui la comptaient, y compris ceux déjà téléchargés en PDF.</p>
+<h3>Article 5 — Propriété intellectuelle</h3><p>L’architecture logicielle, l’interface graphique, les textes et les fonctionnalités de la plateforme Agora St-Jo sont la propriété de son concepteur. Le nom et le logo du Collège Lycée Saint-Joseph demeurent la propriété exclusive de l’Établissement et sont utilisés sous réserve de son autorisation expresse.</p>
+<h3>Article 6 — Protection des données personnelles (RGPD)</h3><p>Conformément au Règlement Général sur la Protection des Données (UE 2016/679) et à la loi « Informatique et Libertés » :</p><ul><li>Données collectées : Seules les données strictement nécessaires au fonctionnement du tutorat sont traitées (identité, classe, adresse électronique, matières, disponibilités et historique des séances validées).</li><li>Hébergement et sécurité : Les données sont hébergées sur des serveurs sécurisés situés au sein de l’Union européenne (infrastructure Supabase) et ne font l’objet d’aucune cession ni exploitation commerciale.</li><li>Droits des utilisateurs : Conformément aux modalités précisées dans l’onglet Confidentialité / Vos données, chaque élève (ou ses représentants légaux pour les mineurs) dispose d’un droit d’accès, de rectification et de suppression intégrale de son compte et de ses données sur simple demande auprès de l’administrateur de la plateforme.</li></ul>
+<h3>Article 7 — Limitation de responsabilité et évolution du service</h3><p>Agora St-Jo est un outil de mise en relation mis à disposition en l’état. L’administrateur de la plateforme ne saurait être tenu responsable des absences ponctuelles d’un élève à une séance convenue ni des résultats scolaires obtenus. Les présentes CGU peuvent être adaptées à tout moment en concertation avec la direction de l’Établissement.</p></div><h1>Vos <em>données</em></h1><div class="box"><p><b>Projet en cours de validation par l’établissement.</b></p>
+ <p><b>Ce que nous enregistrons :</b> adresse mail, prénom, nom, classe, matières, description, disponibilités, séances et certificats.</p>
+ <p><b>Pourquoi :</b> former des binômes de tutorat, compter les heures et délivrer les certificats.</p>
+ <p><b>Qui peut les voir :</b> vous et les administrateurs du projet. La page de vérification affiche le nom, la classe et les heures à toute personne qui a le numéro du certificat.</p>
+ <p><b>Hébergement :</b> Supabase (base de données, région européenne) et Cloudflare (site). EmailJS envoie les mails de séance (adresse du destinataire, prénoms, nom du binôme, détails de la séance).</p>
+ <p><b>Durée de conservation et responsable :</b> à fixer avec l’établissement.</p>
+ <p><b>Vos droits :</b> accès, correction et suppression. Vous pouvez supprimer votre compte dans « Mon profil » ; vos certificats ne seront alors plus vérifiables. Les séances passées restent, sans votre nom. Contact : [adresse à compléter]. Vous pouvez aussi saisir la CNIL.</p></div>`,
+ verifier:async()=>`<h1>Vérifier un <em>certificat</em></h1><div class="box">${field('num','Numéro (AGORA-XXXXXXXX)')}<button data-a="check">Vérifier</button><p id="res" role="status"></p></div>`,
+ admin:async()=>{
+  const p=ok(await db.from('profiles').select('id,prenom,nom,classe')),all=ok(await db.from('seances').select('*').order('debut',{ascending:false}));
+  const who=id=>{const x=p.find(y=>y.id===id);return x?esc(x.prenom+' '+x.nom+' ('+x.classe+')'):'?'};
+  return '<h1>Espace <em>administrateur</em></h1>'+(all.map(x=>`<div class="box">${creneau(x.debut,x.fin)}, ${esc(x.lieu)}, ${esc(x.matiere)}<br>Tuteur : ${who(x.tuteur)}<br>Élève : ${who(x.eleve)}<br>${x.annulee?'<span class="tag">Annulée</span>':`<span class="tag">${x.tuteur_ok&&x.eleve_ok?'Validée':'Non validée'}</span><button class="ghost" data-a="cancel" data-id="${x.id}">Annuler</button>`}</div>`).join('')||'<p>Aucune séance.</p>');
+ },
+ accueil:async()=>`<div class="hero"><div><span class="mono acc">LYCÉE SAINT-JOSEPH · TUTORAT ENTRE PAIRS</span><h1>Le premier jour<br>de votre nouvelle<br><em>façon d’apprendre.</em></h1><p class="mute">Le cercle d’entraide du Lycée Saint-Joseph : tuteurs sélectionnés, créneaux flexibles, zéro friction, pour valoriser votre engagement sur Parcoursup.</p><a class="btn" href="#${user?'seances':'compte'}">Rejoindre Agora ↗</a><p class="mono">Inscription ouverte aux élèves de St-Jo</p><p class="mono">Projet en cours de validation par l’établissement</p></div>
+ <div class="box glow"><span class="mono">APERÇU · EXEMPLE FICTIF</span><div class="mini"><small>AGORA ST-JO</small><b>Certificat de tutorat</b><i>Camille Exemple — TA</i><span class="num" id="count">0 h</span><small>auprès de 4 élèves</small><div class="seal"></div></div><span class="mono">AGORA-000000</span></div></div>
+ <div class="split" id="how"><div><span class="mono acc">01 / LE MANIFESTE AGORA</span><h1>Transmettre.<br><em>Progresser.</em><br>Certifier.</h1></div><p class="mute">Trois principes, une seule promesse : vous donner la méthode, l’accompagnement et la reconnaissance officielle de votre engagement, sans aucune démarche complexe.</p></div>
+ <div class="three"><div><span class="mono acc">01 / S’inscrire</span><h2>Le réseau des pairs.</h2>Définissez vos matières fortes ou vos besoins de soutien. Rejoignez une communauté d’élèves engagés au CDI, au Foyer ou en permanence.</div><div><span class="mono acc">02 / Matcher</span><h2>Aux meilleurs créneaux.</h2>Réservez une séance en un clic. Recevez immédiatement un identifiant de session unique à 6 chiffres pour verrouiller votre rencontre.</div><div><span class="mono acc">03 / Certifier</span><h2>Gardez la preuve de votre impact.</h2>Validation croisée des codes en fin de séance (+1h créditée) et génération instantanée de votre attestation officielle pour Parcoursup.</div></div>
+ <div class="split" id="vitrine"><div><span class="mono acc">PLATEFORME · AGORA</span><p class="mono">CERTIFICAT (1 / 2) · VALORISER</p><h1>Accélérer et structurer son dossier.</h1><p class="mute">Agora est une plateforme conçue pour aider chaque élève à monter en niveau et à valoriser son altruisme : un suivi horaire infalsifiable, des codes de validation croisés et un export PDF prêt pour votre dossier d’orientation.</p><a class="btn ghost" href="#certificat">Aperçu du certificat &gt;</a></div>
+ <div class="box glow"><span class="mono">TABLEAU DE BORD · EXEMPLE FICTIF</span><h2>12 h validées · 4 élèves accompagnés</h2><p class="mono">Code #849201</p><div class="box">Séance de Mathématiques validée (+1h)</div></div></div>`,
+ compte:async()=>`<h1>Se <em>connecter</em></h1><div class="box">${field('email','Email','','email')+field('pw','Mot de passe (6 caractères minimum)','','password')}<button data-a="in">Me connecter</button></div><h2>Pas encore de compte ?</h2><div class="box"><p>Remplissez l’email et le mot de passe ci-dessus, puis :</p>${identity({})}<p><a class="mono" href="#mentions">Comment vos données sont utilisées</a></p><button data-a="up">Créer mon compte</button></div>`,
+ trouver:()=>request('trouver'),
+ aider:()=>request('aider'),
+ seances:async()=>{const d=await stats(),bin=ok(await db.rpc('mes_binomes'));const avec=x=>{const q=bin.find(y=>y.seance_id===x.id);return q?`<p><span class="mono">${x.tuteur===user.id?'VOUS AIDEZ':'VOTRE TUTEUR'}</span><br><b>${esc(q.prenom)} ${esc(q.nom)}</b> · ${esc(q.classe)} · ${duree(q.minutes)} de tutorat dispensées</p>`:'<p class="mute">Compte supprimé</p>'};return '<h1>Mes <em>séances</em></h1>'+(d.all.map(x=>{const v=x.tuteur_ok&&x.eleve_ok,me_=x.tuteur===user.id?x.tuteur_ok:x.eleve_ok;return `<div class="box"><span class="tag">${esc(x.matiere)}</span><span class="tag ${v?'ok':''}">${x.annulee?'Annulée':v?'Validée':me_?'En attente de l’autre élève':'À valider'}</span><br>${creneau(x.debut,x.fin)}, ${esc(x.lieu)}<br>${avec(x)}<span class="mono">ID ${esc(x.code)}</span>${x.annulee||v?'':`<br><button class="ghost" data-a="cancel" data-id="${x.id}">Annuler la séance</button>`}</div>`}).join('')||'<p class="mute">Aucune séance pour l’instant.</p>')+`<div class="box">${field('code','Valider une séance : identifiant à 6 chiffres')}<button data-a="valid">Valider ma présence</button></div>`},
+ certificat:async()=>{const d=await stats();return `<h1>Mon <em>certificat</em></h1>${figures(d)}<button data-a="gen">Générer mon certificat</button>`},
+ profil:async()=>{const tags=t=>(t||'Aucune').split(', ').map(x=>`<span class="tag">${esc(x)}</span>`).join('');return `<h1>Mon <em>profil</em></h1>${me?figures(await stats())+`<p>À l’aise : ${tags(me.good)}<br>Besoin d’aide : ${tags(me.need)}</p>`:''}<div class="box">${identity(me||{})}<label for="desc">Description</label><textarea id="desc" rows="3">${esc(me?.description)}</textarea><button data-a="profile">Enregistrer</button><button class="ghost" data-a="out">Me déconnecter</button><button class="ghost" data-a="delete">Supprimer mon compte</button></div>`}
+};
+async function certificate(){
+  const c=ok(await db.rpc('creer_certificat'));
+  if(!c?.numero)throw Error('Aucune heure validée : le certificat sera disponible après votre première séance.');
+  const h=Math.floor(c.minutes/60),m=c.minutes%60,jour=new Date(c.cree_le).toLocaleDateString('fr-FR');
+ const sign=(n,r)=>`<div><b>${n}</b><i>${r}</i></div>`;
+ const el=document.createElement('div');el.id='cert';
+ el.innerHTML=`<button data-a="print">Imprimer / Enregistrer en PDF</button><button class="ghost" data-a="close">Fermer</button><div class="sheet" style="zoom:${Math.min(1,(innerWidth-24)/1123)}"><div class="f1"></div><div class="f2"></div><div class="in">
+ <img src="logo.png" alt="Collège Lycée Saint-Joseph" onerror="this.outerHTML='<div class=logo>Collège Lycée Saint-Joseph — Pour s’épanouir et s’accomplir</div>'">
+ <p class="lab">PLATEFORME AGORA ST-JO · TUTORAT SOLIDAIRE PAR LES PAIRS</p><h3>CERTIFICAT D’ENGAGEMENT CITOYEN &amp; DE TUTORAT</h3><hr>
+ <p style="font-size:12pt">La direction du Collège Lycée Saint-Joseph certifie que l’élève :</p><p class="name">${esc(c.prenom)} ${esc(c.nom)} — ${esc(c.classe)}</p>
+ <p style="font-size:12.5pt;line-height:1.6;max-width:230mm">a dispensé bénévolement ${[h?pl(h,'heure'):'',m?pl(m,'minute'):''].filter(Boolean).join(' et ')} de tutorat scolaire ${!m&&h===1?'certifiée':'certifiées'} auprès de ${pl(c.eleves,'élève')} au sein de l’établissement, contribuant ainsi activement à la réussite et à l’entraide entre pairs.</p>
+ <div class="signs">${sign('Cécile Meunier','Chef d’établissement')+sign('Sébastien Coursière','Directeur du lycée')}</div>
+ <p class="foot">Délivré le ${jour} · Identifiant unique d’authenticité : ${esc(c.numero)}<br>Vérifiable sur ${esc(location.host)}/#verifier</p></div>${SPECIMEN?'<div class="spec">SPÉCIMEN</div>':''}</div>`;
+ document.body.append(el);
+}
+const names={accueil:'Accueil',trouver:'Trouver un tuteur',aider:'Aider un élève',seances:'Mes séances',certificat:'Mon certificat'};
+function theme(){const r=document.documentElement,l=r.dataset.theme!=='light';r.dataset.theme=l?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}render()}
+async function go(id){if(!$(id)){history.pushState(null,'','#accueil');await render()}$(id).scrollIntoView({behavior:'smooth'})}
+async function render(){
+ let p=location.hash.slice(1);if(!pages[p])p='accueil';
+ if(!user&&p!=='mentions'&&p!=='accueil'&&p!=='verifier')p='compte';
+ if(user&&!me&&p!=='mentions'&&p!=='accueil'&&p!=='verifier')p='profil';
+ if(user&&p==='compte')p='profil';
+ if(p==='admin'&&!admin)p='accueil';
+ const link=(k,n,c='')=>`<a class="${c}" href="#${k}" ${k===p?'aria-current="page"':''}>${n}</a>`;
+ $('cert')?.remove();
+ const light=document.documentElement.dataset.theme==='light';
+ const tog=`<button onclick="theme()" aria-label="${light?'Passer en mode nuit':'Passer en mode jour'}">${light?'☾':'☀'}</button>`;
+ $('nav').innerHTML=link('accueil','<svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="M12 52L27.5 14C28.3 12 30.2 11 32 11C33.8 11 35.7 12 36.5 14L41 25M46.5 38.5L52 52" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 43L49 18M49 18H36M49 18V31" stroke="#8CE68C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>AGORA ST-JO','brand')+(user?Object.entries(names).slice(1).map(([k,n])=>link(k,n)).join('')+link('verifier','Vérifier')+link('mentions','Mentions')+(admin?link('admin','Admin'):'')+link('profil','Mon profil','end'):`<button onclick="go('how')">Fonctionnement</button><button onclick="go('vitrine')">Certificats</button>`+link('mentions','Charte')+link('verifier','Vérifier')+link('compte','Espace Élève ↗','end')+link('compte','Rejoindre ↗','btn'))+tog;
+ let h;try{h=await pages[p]()}catch(e){h='<p class="msg">Erreur : '+esc(fr(e))+'</p>'}
+ const no={trouver:'MATCHER',aider:'TRANSMETTRE',seances:'SÉANCES',certificat:'CERTIFIER',profil:'PROFIL',compte:'S’INSCRIRE'}[p];
+ h=(no?`<p class="kicker mono">AGORA / ${no}</p>`:'')+h;
+ $('app').innerHTML=(msg?`<p class="msg" role="status">${esc(msg)}</p>`:'')+h;msg='';
+ if($('count')){let i=0;const t=setInterval(()=>{const c=$('count');if(!c||i>=12)return clearInterval(t);c.textContent=++i+' h'},80)}
+}
+async function load(){
+ user=(await db.auth.getSession()).data.session?.user??null;
+ me=user?ok(await db.from('profiles').select('*').eq('id',user.id).maybeSingle()):null;
+ admin=user?(await db.rpc('is_admin')).data===true:false;
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||!b.dataset.a)return;const a=b.dataset.a;
+ if(a==='how')return $('how').scrollIntoView({behavior:'smooth'});
+ if(a==='print')return print();
+ if(a==='close')return $('cert').remove();
+ if(a==='gen')return certificate().catch(x=>alert(x.message));
+ b.disabled=true;
+ if(a==='check'){const r=await db.rpc('verifier_certificat',{p_numero:val('num')}),c=r.data?.[0];$('res').textContent=r.error?'Erreur : '+fr(r.error):c?.revoque_le?`Certificat ANNULÉ le ${new Date(c.revoque_le).toLocaleDateString('fr-FR')} : une séance qu’il comptait a été annulée. Il n’est plus valable.`:c?`Certificat authentique : ${c.prenom} ${c.nom} (${c.classe}), ${duree(c.minutes)} auprès de ${c.eleves} élève${c.eleves>1?'s':''}, délivré le ${new Date(c.cree_le).toLocaleDateString('fr-FR')}.`:'Aucun certificat avec ce numéro.';b.disabled=false;return}
+ try{
+  if(a==='in'){ok(await db.auth.signInWithPassword({email:val('email'),password:$('pw').value}));await load();location.hash='profil'}
+  if(a==='up'){
+   const p=readIdentity();if(!p.prenom||!p.nom)throw Error('Prénom et nom obligatoires.');
+   const d=ok(await db.auth.signUp({email:val('email'),password:$('pw').value}));
+   if(!d.session)throw Error('Compte créé : confirmez votre email puis connectez-vous.');
+   ok(await db.from('profiles').insert({id:d.user.id,...p}));await load();location.hash='profil';
+  }
+  if(a==='out'){await db.auth.signOut();await load();location.hash='accueil'}
+  if(a==='profile'){ok(await db.from('profiles').upsert({id:user.id,...readIdentity(),description:val('desc')}));await load();msg='Profil enregistré.'}
+  if(a==='send'){
+      ok(await db.from('demandes').insert({kind:b.dataset.k,matiere:val('mat'),lieu:val('lieu'),urgent:!!$('urg')?.checked,approfondir:!!$('deep')?.checked,...readSlots()}));msg='Demande envoyée. Si un binôme correspond, il apparaît dans « Mes séances ».';
+  }
+  if(a==='del')ok(await db.from('demandes').delete().eq('id',b.dataset.id));
+  if(a==='cancel'){if(confirm('Annuler cette séance ?'))ok(await db.rpc('annuler_seance',{p_id:+b.dataset.id}))}
+  if(a==='delete'&&confirm('Supprimer définitivement votre compte et vos certificats ?')){ok(await db.rpc('supprimer_mon_compte'));await db.auth.signOut({scope:'local'});await load();msg='Compte supprimé.';location.hash='accueil'}
+  if(a==='valid')msg=ok(await db.rpc('valider_seance',{p_code:val('code')}))?'Votre présence est enregistrée.':'Identifiant inconnu, séance annulée ou pas encore terminée.';
+  await render();
+ }catch(err){
+  let m=$('err');if(!m){m=document.createElement('p');m.id='err';m.className='msg';$('app').prepend(m)}
+  m.textContent='Erreur : '+fr(err);scrollTo(0,0);
+ }
+ b.disabled=false;
+});
+addEventListener('hashchange',render);
+load().catch(e=>msg=fr(e)).then(render);
+</script></body></html>
