@@ -20,7 +20,7 @@ Architecture technique
 • Base de données & Authentification : Supabase (PostgreSQL, Row Level Security)
 • Notifications transactionnelles : EmailJS
 • Génération documentaire : jsPDF
-• Déploiement continu : Netlify
+• Déploiement continu : Cloudflare pages
 
 Équipe fondatrice
 
