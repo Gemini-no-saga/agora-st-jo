@@ -36,6 +36,13 @@ em{font-style:normal;color:var(--acc)}
 .tag{display:inline-block;margin:2px;padding:2px 10px;border:1px solid var(--bd);border-radius:99px;font:11px/1.6 'JetBrains Mono',monospace}
 .ok{color:#10b981;border-color:#10b981}
 
+/* Interrupteur jour / nuit */
+nav button.switch{display:inline-flex;align-items:center;gap:7px;padding:4px 0;touch-action:none;user-select:none}
+.switch i{position:relative;width:46px;height:24px;border-radius:99px;background:#374151;border:1px solid var(--bd);transition:background .2s}
+.switch i::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}
+.switch[aria-checked=true] i{background:#15803D}.switch[aria-checked=true] i::after{transform:translateX(22px)}
+.switch span{color:var(--mute)}.switch[aria-checked=false] .nuit,.switch[aria-checked=true] .jour{color:var(--ink);font-weight:700}
+
 /* Formulaires et boutons */
 label{display:block;margin-top:12px}
 input,select,textarea,summary{color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:9px}
@@ -46,6 +53,13 @@ button,.btn{display:inline-block;margin:14px 8px 0 0;padding:12px 22px;border:1p
 .ghost{background:none;border-color:var(--bd);color:var(--ink)}
 nav a.btn{margin:0;padding:6px 14px;color:#0D1B17}
 nav button{margin:0;padding:6px 10px;border:0;background:none;color:var(--ink);font-weight:400;font-size:13px}
+
+.vert{background:#16A34A;color:#fff}.jaune{background:#FACC15;color:#1F2937}.rouge{background:#DC2626;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.menu{position:relative}.menu div{display:none;position:absolute;right:0;top:100%;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:8px;white-space:nowrap;z-index:6}
+.menu:hover div,.menu:focus-within div{display:block}
+.aide{margin:0 0 6px;font-size:13px}
+.danger{margin-top:32px}.danger summary{display:inline-block;border:0;background:none;padding:0;font-size:12px;color:var(--mute)}
 
 /* Certificat */
 #cert{position:fixed;inset:0;overflow:auto;background:#000d;z-index:9;text-align:center}
@@ -70,7 +84,7 @@ nav button{margin:0;padding:6px 10px;border:0;background:none;color:var(--ink);f
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const db=supabase.createClient('https://yryvhdkvjrqeuoccqafv.supabase.co','sb_publishable_S82AXJ_SPjM9GHMhtzH6ng_aPsjATiB');
-let user=null,me=null,admin=false,msg='';
+let user=null,me=null,admin=false,classeGeree=null,msg='';
 const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const date=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
@@ -86,11 +100,11 @@ const LOWER={'2':[],'1':['2'],'T':['1','2']};
 const HEURES=['8h30','9h25','10h20','10h35','11h30','12h25','12h45','13h40','14h35','15h30','15h45','16h40','17h35'];
 function menu(id,label,classe,value){
  const sel=split(value),all=classe?M[classe[0]].split(',').concat(id==='good'?LOWER[classe[0]].flatMap(n=>M[n].split(',').map(m=>m+' ('+NIV[n]+')')):[]):[],on=all.filter(m=>sel.includes(m));
- return `<label>${label}</label><details id="${id}"><summary>${esc(on.join(', ')||'Aucune')}</summary>${all.length?`<label><input type="checkbox" value="" ${on.length?'':'checked'}> Aucune</label>`+all.map(m=>`<label><input type="checkbox" value="${m}" ${on.includes(m)?'checked':''}> ${m}</label>`).join(''):'<p>Choisissez d’abord votre classe.</p>'}</details>`;
+ return `<label>${label}</label><p class="mute aide">${id==='good'?'Les matières dans lesquelles vous pouvez aider d’autres élèves.':'Les matières pour lesquelles vous cherchez un tuteur.'} Ouvrez la liste ci-dessous et cochez une ou plusieurs matières.</p><details id="${id}"><summary>${esc(on.join(', ')||'Aucune')}</summary>${all.length?`<label><input type="checkbox" value="" ${on.length?'':'checked'}> Aucune</label>`+all.map(m=>`<label><input type="checkbox" value="${m}" ${on.includes(m)?'checked':''}> ${m}</label>`).join(''):'<p>Choisissez d’abord votre classe.</p>'}</details>`;
 }
 const menus=(c,g,n)=>menu('good','Matières où je suis à l’aise',c,g)+menu('need','Matières où j’ai besoin d’aide',c,n);
 const picked=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value).filter(Boolean).join(', ')||'Aucune';
-const identity=p=>{const c=CLASSES.includes(p.classe)?p.classe:'';return field('prenom','Prénom',p.prenom)+field('nom','Nom',p.nom)+`<label for="classe">Classe</label><select id="classe"><option value="">Choisir…</option>${CLASSES.map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select><div id="menus">${menus(c,p.good,p.need)}</div>`};
+const identity=p=>{const c=CLASSES.includes(p.classe)?p.classe:'';return (me?'':'<p class="msg">Attention : le prénom, le nom et la classe seront difficilement modifiables après l’inscription. Pour les modifier, il faudra un code donné par l’administrateur. Vérifiez-les bien.</p>')+field('prenom','Prénom',p.prenom)+field('nom','Nom',p.nom)+`<label for="classe">Classe</label><select id="classe"><option value="">Choisir…</option>${CLASSES.map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select><div id="menus">${menus(c,p.good,p.need)}</div>`};
 const readIdentity=()=>{if(!val('prenom')||!val('nom'))throw Error('Prénom et nom obligatoires.');if(!val('classe'))throw Error('Choisissez votre classe.');const n=picked('need').split(', ');if(picked('good').split(', ').some(x=>x!=='Aucune'&&n.includes(x)))throw Error('Une matière ne peut pas être à la fois « à l’aise » et « besoin d’aide ».');return{prenom:val('prenom'),nom:val('nom'),classe:val('classe'),good:picked('good'),need:picked('need')}};
 document.addEventListener('change',e=>{
  if(e.target.id==='deep'){if(e.target.checked)$('urg').checked=false;$('mat').innerHTML=choix(e.target.checked?me.good:me.need);return}
@@ -138,6 +152,8 @@ function readSlots(){
   if(!j&&!a&&!b)return;
   if(!j||a===''||b==='')throw Error('Complétez le jour, le début et la fin de chaque créneau.');
   if(+b<=+a)throw Error('La fin doit être après le début.');
+  const min=n=>{const [h,mn]=HEURES[n].split('h').map(Number);return h*60+mn};
+  if(min(b)-min(a)>120)throw Error('Une séance dure 2 heures au maximum.');
   const at=n=>{const [y,m,d]=j.split('-').map(Number),[h,mn]=HEURES[n].split('h').map(Number);return new Date(y,m-1,d,h,mn).toISOString()};
   starts.push(at(a));ends.push(at(b));
  });
@@ -153,60 +169,77 @@ async function request(kind){
  const tutor=kind==='aider';
  let h=`<h1>${tutor?'Aider un élève':'Trouver un tuteur'}</h1>`;
  if(!split(tutor?me.good:me.need+','+me.good).length)return h+'<p>Ajoutez d’abord une matière dans <a href="#profil">Mon profil</a>.</p>';
- h+=`<div class="box">${tutor?'':'<label><input type="checkbox" id="deep"> Aller plus loin (dans une matière où je suis à l’aise)</label>'}<label for="mat">Matière</label><select id="mat">${choix(tutor?me.good:me.need)}</select><p>Mes disponibilités (6 au maximum)</p>${[1,2,3,4,5,6].map(slot).join('')}<label for="lieu">Lieu</label><select id="lieu"><option>Foyer</option><option>CDI</option><option>Salle de permanence</option></select>${tutor?'':'<label><input type="checkbox" id="urg"> Besoin urgent (priorité aux tuteurs les plus expérimentés)</label>'}<button data-a="send" data-k="${kind}">Envoyer</button></div>`;
+ h+=`<div class="box">${tutor?'':'<label><input type="checkbox" id="deep"> Aller plus loin (dans une matière où je suis à l’aise)</label>'}<label for="mat">Matière</label><select id="mat">${choix(tutor?me.good:me.need)}</select><p>Mes disponibilités (6 au maximum, 2 h chacune au plus)</p>${[1,2,3,4,5,6].map(slot).join('')}<label for="lieu">Lieu</label><select id="lieu"><option>Foyer</option><option>CDI</option><option>Salle de permanence</option></select>${tutor?'':'<label><input type="checkbox" id="urg"> Besoin urgent (priorité aux tuteurs les plus expérimentés)</label>'}<button data-a="send" data-k="${kind}">Envoyer</button></div>`;
  ok(await db.from('demandes').select('*').eq('kind',kind).order('id')).forEach(d=>h+=`<div class="box">${esc(d.matiere)}, ${esc(d.lieu)}<br>${d.horaires.map((h,i)=>creneau(h,d.fins?.[i])).join('<br>')}<br><button data-a="del" data-id="${d.id}">Retirer</button></div>`);
  if(tutor){const l=ok(await db.rpc('demandes_ouvertes'));
   h+='<h2>Ou choisissez un créneau déjà demandé</h2>'+(l.map(d=>`<div class="box"><span class="tag">${esc(d.matiere)}</span><span class="tag">Élève de ${esc(d.classe)}</span>${d.urgent?'<span class="tag">Urgent</span>':''}<br>${creneau(d.debut,d.fin)}, ${esc(d.lieu)}<br><button data-a="take" data-id="${d.id}" data-d="${esc(d.debut)}">Je m’en charge</button></div>`).join('')||'<p class="mute">Aucune demande dans vos matières pour l’instant.</p>')}
  return h;
 }
 const SPECIMEN=true;
-const mins=s=>s.fin?(new Date(s.fin)-new Date(s.debut))/60000:60;
+const mins=s=>s.fin?Math.min((new Date(s.fin)-new Date(s.debut))/60000,120):60;
 async function stats(){
  const all=ok(await db.from('seances').select('*').or(`tuteur.eq.${user.id},eleve.eq.${user.id}`).order('debut'));
- const done=all.filter(x=>x.tuteur===user.id&&x.tuteur_ok&&x.eleve_ok&&!x.annulee);
- return{all,m:done.reduce((t,x)=>t+mins(x),0),n:new Set(done.map(x=>x.eleve)).size,wait:all.filter(x=>!x.annulee&&!(x.tuteur_ok&&x.eleve_ok)).length};
+ const done=all.filter(x=>x.tuteur===user.id&&x.tuteur_ok&&x.eleve_ok&&!x.annulee&&!x.suspendue);
+ return{all,m:done.reduce((t,x)=>t+mins(x),0),n:new Set(done.map(x=>x.eleve)).size,wait:all.filter(x=>!x.annulee&&!x.suspendue&&!(x.tuteur_ok&&x.eleve_ok)).length};
 }
 const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`;
 const figures=d=>`<div class="three"><div><span class="num">${duree(d.m)}</span>validées</div><div><span class="num">${d.n}</span>${d.n>1?'élèves accompagnés':'élève accompagné'}</div><div><span class="num">${d.wait}</span>${d.wait>1?'séances':'séance'} à valider</div></div>`;
+// RÉFÉRENTS : remplacez le nom et la présentation de chaque classe
+const REFERENTS=[
+ ['Seconde A','XXXX XXX',''],
+ ['Seconde B','XXXX XXX',''],
+ ['Seconde C','XXXX XXX',''],
+ ['Seconde D','XXXX XXX',''],
+ ['Première A','XXXX XXX',''],
+ ['Première B','XXXX XXX',''],
+ ['Première C','XXXX XXX',''],
+ ['Terminale A','XXXX XXX',''],
+ ['Terminale B','XXXX XXX',''],
+ ['Terminale C','XXXX XXX','']];
 const pages={
+ referents:async()=>'<h1>Vos <em>référents</em></h1>'+REFERENTS.map(([c,n,t])=>`<div class="box"><h2 style="margin:0">${esc(c)} : ${esc(n)}</h2>${t?`<p>${esc(t)}</p>`:''}</div>`).join(''),
  mentions:async()=>`<h1>Qui <em>sommes-nous</em></h1><div class="box"><p>Agora St-Jo est née d’une conviction simple : au sein d’un établissement exigeant comme le Collège Lycée Saint-Joseph, la réussite individuelle gagne en force lorsqu’elle s’appuie sur la solidarité entre pairs. Conçue par des élèves pour les élèves, la plateforme vise à structurer l’entraide quotidienne et à reconnaître officiellement l’engagement bénévole de chacun.</p>
 <h2>L’équipe fondatrice</h2>
-<h3>Adam A.</h3><p class="mono">Fondateur · Conception, Architecture &amp; Développement</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences exactes (mathématiques et physique-chimie), les institutions publiques et la musique classique, Adam a imaginé et vibe-codé l’intégralité de la plateforme Agora St-Jo. Engagé de longue date dans la transmission et l’art oratoire au sein de l’établissement, il pilote la conception technique, la sécurité des données et le déploiement du dispositif auprès de la communauté éducative.</p>
-<h3>Reda B.</h3><p class="mono">Cofondateur · Coordination Pédagogique &amp; Vie Lycéenne</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences du vivant, la biologie et les enjeux humains contemporains, Reda co-pilote le développement pédagogique d’Agora St-Jo. Partenaire de laboratoire et complice intellectuel d’Adam au quotidien, il veille à l’adéquation de la plateforme avec les besoins concrets des élèves, à l’animation du réseau de tuteurs et à la qualité de l’accompagnement entre pairs.</p>
+<h3>Adam Abed</h3><p class="mono">Fondateur · Conception, Architecture &amp; Développement</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences exactes (mathématiques et physique-chimie), les institutions publiques et la musique classique, Adam a imaginé et vibe-codé l’intégralité de la plateforme Agora St-Jo. Engagé de longue date dans la transmission et l’art oratoire au sein de l’établissement, il pilote la conception technique, la sécurité des données et le déploiement du dispositif auprès de la communauté éducative.</p>
+<h3>Reda Ben Hamza Habche</h3><p class="mono">Cofondateur · Coordination Pédagogique &amp; Vie Lycéenne</p><p>Élève en classe de Seconde au Collège Lycée Saint-Joseph, passionné par les sciences du vivant, la biologie et les enjeux humains contemporains, Reda co-pilote le développement pédagogique d’Agora St-Jo. Partenaire de laboratoire et complice intellectuel d’Adam au quotidien, il veille à l’adéquation de la plateforme avec les besoins concrets des élèves, à l’animation du réseau de tuteurs et à la qualité de l’accompagnement entre pairs.</p>
 <h2>Notre démarche</h2><p>Agora St-Jo repose sur une alliance entre rigueur méthodologique et bienveillance : offrir à chaque élève rencontrant une difficulté ponctuelle un relais accessible dans un cadre encadré, tout en permettant aux tuteurs volontaires de valoriser concrètement leur sens des responsabilités et leur esprit de service.</p></div>
 <h2>Code source</h2><div class="box"><p>Agora St-Jo est un projet open source, diffusé sous licence MIT.</p><a class="btn" href="https://github.com/Gemini-no-saga/agora-st-jo" target="_blank" rel="noopener">Voir le code sur GitHub ↗</a></div>
-<h2>Patch notes</h2><div class="box"></div><h2>Conditions Générales d’Utilisation (CGU) — Plateforme Agora St-Jo</h2><div class="box cgu"><p class="mute">Dernière mise à jour : 31 décembre 2026</p>
+<h2>Patch notes</h2><div class="box"></div><h2>Conditions Générales d’Utilisation (CGU) — Plateforme Agora St-Jo</h2><div class="box cgu"><p class="mute">Dernière mise à jour : 1er janvier 2027</p>
 <h3>Article 1 — Objet de la plateforme</h3><p>La plateforme Agora St-Jo (accessible à l’adresse ${location.origin}) est un service numérique non lucratif et entièrement gratuit de mise en relation entre élèves du Collège Lycée Saint-Joseph (ci-après « l’Établissement »), destiné à organiser des séances de tutorat scolaire bénévole par les pairs et à en certifier l’accomplissement.</p>
 <h3>Article 2 — Accès au service et inscription</h3><p>1. Public autorisé : L’accès à la plateforme est strictement réservé aux élèves régulièrement inscrits au sein de l’Établissement ainsi qu’aux membres habilités de l’équipe éducative et de direction.</p><p>2. Code d’accès et authentification : L’inscription requiert la saisie d’une adresse électronique valide, la création d’un mot de passe personnel et le renseignement du code d’accès communiqué par l’Établissement. Chaque utilisateur s’engage à fournir des informations exactes (nom, prénom, classe) et à préserver la confidentialité de ses identifiants.</p><p>3. Gratuité absolue : Le tutorat dispensé via Agora St-Jo repose exclusivement sur le bénévolat et l’entraide. Toute forme de rémunération financière ou de contrepartie matérielle entre élèves est strictement prohibée.</p>
-<h3>Article 3 — Fonctionnement du tutorat et règles de sécurité</h3><p>1. Propositions et mises en relation : Les élèves volontaires (« Tuteurs ») publient leurs disponibilités par matière et par créneau horaire. Lorsqu’un élève (« Tutoré ») réserve un créneau, un identifiant unique de session à six (6) chiffres est généré automatiquement.</p><p>2. Lieux autorisés : Afin de garantir la sécurité des élèves et le respect du règlement intérieur de l’Établissement, les séances de tutorat doivent obligatoirement se dérouler dans l’enceinte du lycée, sur les heures d’ouverture et dans les espaces dédiés validés par la vie scolaire :</p><ul><li>Le Centre de Documentation et d’Information (CDI) ;</li><li>Le Foyer des lycéens ;</li><li>Les salles de permanence autorisées.</li></ul><p>3. Comportement : Les utilisateurs s’engagent à adopter une attitude respectueuse, bienveillante et studieuse, conforme à la charte de vie de l’Établissement. Tout manquement ou propos inapproprié entraîne la suspension immédiate du compte.</p>
-<h3>Article 4 — Validation des séances et délivrance du Certificat Parcoursup</h3><p>1. Double validation anti-fraude : Une séance d’une heure n’est comptabilisée qu’après sa réalisation effective, au moyen de la saisie croisée de l’identifiant unique à six (6) chiffres par le Tuteur et le Tutoré sur leurs espaces respectifs.</p><p>2. Authenticité et sanctions : Toute tentative de validation fictive, de partage frauduleux de codes ou de falsification des compteurs d’heures entraînera l’annulation immédiate des certificats émis, la suppression du compte et un signalement auprès de la direction de l’Établissement.</p><p>3. Valeur du certificat : Le certificat généré au format PDF récapitule le volume d’heures certifiées et le nombre d’élèves accompagnés. Il comporte un identifiant unique vérifiable en ligne (${location.host}/#verifier). Sa délivrance officielle sans mention « Spécimen » est soumise à la validation de la direction de l’Établissement.</p><p>4. Vérification : Seule la vérification en ligne fait foi. L’annulation d’une séance validée entraîne l’annulation des certificats qui la comptaient, y compris ceux déjà téléchargés en PDF.</p>
+<h3>Article 3 — Fonctionnement du tutorat et règles de sécurité</h3><p>1. Propositions et mises en relation : Les élèves volontaires (« Tuteurs ») publient leurs disponibilités par matière et par créneau horaire. Lorsqu’un élève (« Tutoré ») réserve un créneau, un identifiant unique de session à six (6) chiffres est généré automatiquement.</p><p>2. Lieux autorisés : Afin de garantir la sécurité des élèves et le respect du règlement intérieur de l’Établissement, les séances de tutorat doivent obligatoirement se dérouler dans l’enceinte du lycée, sur les heures d’ouverture et dans les espaces dédiés validés par la vie scolaire :</p><ul><li>Le Centre de Documentation et d’Information (CDI) ;</li><li>Le Foyer des lycéens ;</li><li>Les salles de permanence autorisées.</li></ul><p>3. Comportement : Les utilisateurs s’engagent à adopter une attitude respectueuse, bienveillante et studieuse, conforme à la charte de vie de l’Établissement. Tout manquement ou propos inapproprié peut entraîner la suspension ou la suppression du compte, sur décision des administrateurs.</p>
+<h3>Article 4 — Validation des séances et délivrance du Certificat Parcoursup</h3><p>1. Double validation anti-fraude : Une séance dure 2 heures au maximum et un élève ne peut pas avoir deux séances en même temps. Elle n’est comptabilisée qu’après sa réalisation effective, au moyen de la saisie croisée de l’identifiant unique à six (6) chiffres par le Tuteur et le Tutoré sur leurs espaces respectifs, ou par le référent de classe ou un administrateur, qui peut aussi suspendre cette validation.</p><p>2. Authenticité et sanctions : Toute tentative de validation fictive, de partage frauduleux de codes ou de falsification des compteurs d’heures peut entraîner l’annulation des certificats émis, la suppression du compte et un signalement auprès de la direction de l’Établissement.</p><p>3. Valeur du certificat : Le certificat généré au format PDF récapitule le volume d’heures certifiées et le nombre d’élèves accompagnés. Il comporte un identifiant unique vérifiable en ligne (${location.host}/#verifier). Sa délivrance officielle sans mention « Spécimen » est soumise à la validation de la direction de l’Établissement.</p><p>4. Vérification : Seule la vérification en ligne fait foi. L’annulation ou la suspension d’une séance validée entraîne l’annulation des certificats qui la comptaient, y compris ceux déjà téléchargés en PDF.</p>
 <h3>Article 5 — Propriété intellectuelle</h3><p>L’architecture logicielle, l’interface graphique, les textes et les fonctionnalités de la plateforme Agora St-Jo sont la propriété de son concepteur. Le nom et le logo du Collège Lycée Saint-Joseph demeurent la propriété exclusive de l’Établissement et sont utilisés sous réserve de son autorisation expresse. Le code source est diffusé sous licence MIT, qui en autorise la réutilisation à condition de conserver la mention de droit d’auteur. Cette licence ne couvre ni le nom ni le logo de l’Établissement.</p>
 <h3>Article 6 — Protection des données personnelles (RGPD)</h3><p>Conformément au Règlement Général sur la Protection des Données (UE 2016/679) et à la loi « Informatique et Libertés » :</p><ul><li>Données collectées : Seules les données strictement nécessaires au fonctionnement du tutorat sont traitées (identité, classe, adresse électronique, matières, disponibilités et historique des séances validées).</li><li>Hébergement et sécurité : Les données sont hébergées sur des serveurs sécurisés situés au sein de l’Union européenne (infrastructure Supabase) et ne font l’objet d’aucune cession ni exploitation commerciale.</li><li>Droits des utilisateurs : Conformément aux modalités précisées dans l’onglet À propos / Vos données, chaque élève (ou ses représentants légaux pour les mineurs) dispose d’un droit d’accès, de rectification et de suppression intégrale de son compte et de ses données sur simple demande auprès de l’administrateur de la plateforme.</li></ul>
 <h3>Article 7 — Limitation de responsabilité et évolution du service</h3><p>Agora St-Jo est un outil de mise en relation mis à disposition en l’état. L’administrateur de la plateforme ne saurait être tenu responsable des absences ponctuelles d’un élève à une séance convenue ni des résultats scolaires obtenus. Les présentes CGU peuvent être adaptées à tout moment en concertation avec la direction de l’Établissement.</p></div><h1>Vos <em>données</em></h1><div class="box"><p><b>Projet en cours de validation par l’établissement.</b></p>
  <p><b>Ce que nous enregistrons :</b> adresse mail, prénom, nom, classe, matières, description, disponibilités, séances et certificats.</p>
  <p><b>Pourquoi :</b> former des binômes de tutorat, compter les heures et délivrer les certificats.</p>
- <p><b>Qui peut les voir :</b> vous et les administrateurs du projet. Les tuteurs voient la classe, la matière, le lieu et les horaires d’une demande d’aide en attente, sans le nom. La page de vérification affiche le nom, la classe et les heures à toute personne qui a le numéro du certificat.</p>
+ <p><b>Qui peut les voir :</b> vous et les administrateurs du projet. Votre binôme de séance (tuteur ou élève aidé) voit votre prénom, votre nom, votre classe et votre description ; l’élève que vous aidez voit aussi le total de vos heures de tutorat. Le référent Agora de votre classe voit votre nom, votre classe et vos séances ; il peut les valider, les suspendre ou les annuler, et vous donner un code de mot de passe. Les tuteurs voient la classe, la matière, le lieu et les horaires d’une demande d’aide en attente, sans le nom. La page de vérification affiche le nom, la classe et les heures à toute personne qui a le numéro du certificat.</p>
  <p><b>Hébergement :</b> Supabase (base de données, région européenne) et Cloudflare (site). EmailJS envoie les mails de séance (adresse du destinataire, prénoms, nom du binôme, détails de la séance).</p>
  <p><b>Durée de conservation et responsable :</b> à fixer avec l’établissement.</p>
- <p><b>Vos droits :</b> accès, correction et suppression. Vous pouvez supprimer votre compte dans « Mon profil » ; vos certificats ne seront alors plus vérifiables. Les séances passées restent, sans votre nom. Contact : <a href="mailto:agora.stjo@gmail.com">agora.stjo@gmail.com</a>. Vous pouvez aussi saisir la CNIL.</p></div>`,
+ <p><b>Vos droits :</b> accès, correction et suppression. Le prénom, le nom et la classe sont verrouillés après l’inscription : leur modification demande un code donné par l’administrateur. Vous pouvez supprimer votre compte dans « Mon profil » ; vos certificats ne seront alors plus vérifiables. Les séances passées restent, sans votre nom. Contact : <a href="mailto:agora.stjo@gmail.com">agora.stjo@gmail.com</a>. Vous pouvez aussi saisir la CNIL.</p></div>`,
  verifier:async()=>`<h1>Vérifier un <em>certificat</em></h1><div class="box">${field('num','Numéro (AGORA-XXXXXXXX)')}<button data-a="check">Vérifier</button><p id="res" role="status"></p></div>`,
- admin:async()=>{
-  const p=ok(await db.from('profiles').select('id,prenom,nom,classe')),all=ok(await db.from('seances').select('*').order('debut',{ascending:false}));
-  const who=id=>{const x=p.find(y=>y.id===id);return x?esc(x.prenom+' '+x.nom+' ('+x.classe+')'):'?'};
-  return '<h1>Espace <em>administrateur</em></h1>'+(all.map(x=>`<div class="box">${creneau(x.debut,x.fin)}, ${esc(x.lieu)}, ${esc(x.matiere)}<br>Tuteur : ${who(x.tuteur)}<br>Élève : ${who(x.eleve)}<br>${x.annulee?'<span class="tag">Annulée</span>':`<span class="tag">${x.tuteur_ok&&x.eleve_ok?'Validée':'Non validée'}</span><button class="ghost" data-a="cancel" data-id="${x.id}">Annuler</button>`}</div>`).join('')||'<p>Aucune séance.</p>');
+ gestion:async()=>{
+  const el=ok(await db.rpc('gestion_eleves')),se=ok(await db.rpc('gestion_seances'));
+  const carte=x=>`<div class="box" data-u="${x.id}"><span class="tag">${esc(x.classe)}</span>${x.referent?'<span class="tag ok">Référent</span>':''}${admin?`<label>Prénom<input class="p" value="${esc(x.prenom)}"></label><label>Nom<input class="n" value="${esc(x.nom)}"></label><label>Classe<select class="c">${CLASSES.map(c=>`<option ${c===x.classe?'selected':''}>${c}</option>`).join('')}</select></label><button class="ghost" data-a="rename">Corriger</button>`:`<br>${esc(x.prenom)} ${esc(x.nom)}<br>`}${x.gerable?'<button class="ghost" data-a="code">Code de mot de passe</button>':''}${admin?`<button class="ghost" data-a="ref" data-v="${x.referent?'':'1'}">${x.referent?'Retirer le rôle de référent':'Nommer référent'}</button>`:''}<p class="msg" role="status"></p></div>`;
+  const etat=x=>x.annulee?'Annulée':x.suspendue?'Validation suspendue':x.validee?'Validée':'Non validée';
+  const actions=x=>x.annulee?'':!x.gerable?'<p class="mute">Votre propre séance : un administrateur ou un autre référent doit la gérer.</p>':`<br><button class="vert" data-a="gvalid" data-id="${x.id}" ${x.terminee&&!(x.validee&&!x.suspendue)?'':'disabled'}>Valider</button><button class="jaune" data-a="gsusp" data-id="${x.id}" ${x.suspendue?'disabled':''}>Suspendre la validation</button><button class="rouge" data-a="cancel" data-id="${x.id}">Annuler</button>`;
+  return `<h1>Gestion <em>${admin?'générale':esc(classeGeree)}</em></h1><details><summary>Élèves (${el.length})</summary>${el.map(carte).join('')}</details><h2>Séances</h2>`+(se.map(x=>`<div class="box">${creneau(x.debut,x.fin)}, ${esc(x.lieu)}, ${esc(x.matiere)}<br>Tuteur : ${esc(x.tuteur??'Compte supprimé')}<br>Élève : ${esc(x.eleve??'Compte supprimé')}<br><span class="tag ${x.validee&&!x.suspendue&&!x.annulee?'ok':''}">${etat(x)}</span>${actions(x)}</div>`).join('')||'<p class="mute">Aucune séance.</p>');
  },
- accueil:async()=>`<div class="hero"><div><span class="mono acc">LYCÉE SAINT-JOSEPH · TUTORAT ENTRE PAIRS</span><h1>Le premier jour<br>de votre nouvelle<br><em>façon d’apprendre.</em></h1><p class="mute">Le cercle d’entraide du Lycée Saint-Joseph : élèves tuteurs, créneaux flexibles, zéro friction, pour valoriser votre engagement sur Parcoursup.</p><a class="btn" href="#${user?'seances':'compte'}">Rejoindre Agora ↗</a><p class="mono">Inscription ouverte aux élèves de St-Jo</p><p class="mono">Projet en cours de validation par l’établissement</p></div>
+ accueil:async()=>`<div class="hero"><div><span class="mono acc">LYCÉE SAINT-JOSEPH · TUTORAT ENTRE PAIRS</span><h1>Le premier jour<br>de votre nouvelle<br><em>façon d’apprendre.</em></h1><p class="mute">Le cercle d’entraide du Lycée Saint-Joseph : élèves tuteurs, créneaux flexibles, zéro friction, pour valoriser votre engagement sur Parcoursup.</p><a class="btn" href="#${user?'seances':'inscription'}">Rejoindre Agora ↗</a><p class="mono">Inscription ouverte aux élèves de St-Jo</p><p class="mono">Projet en cours de validation par l’établissement</p></div>
  <div>${feuille(EXEMPLE,true)}<p class="mono">Aperçu · exemple fictif</p></div></div>
  <div class="split" id="how"><div><span class="mono acc">01 / LE MANIFESTE AGORA</span><h1>Transmettre.<br><em>Progresser.</em><br>Certifier.</h1></div><p class="mute">Trois principes, une seule promesse : vous donner la méthode, l’accompagnement et la reconnaissance officielle de votre engagement, sans aucune démarche complexe.</p></div>
- <div class="three"><div><span class="mono acc">01 / S’inscrire</span><h2>Le réseau des pairs.</h2>Définissez vos matières fortes ou vos besoins de soutien. Rejoignez une communauté d’élèves engagés au CDI, au Foyer ou en permanence.</div><div><span class="mono acc">02 / Matcher</span><h2>Aux meilleurs créneaux.</h2>Réservez une séance en un clic. Recevez immédiatement un identifiant de session unique à 6 chiffres pour verrouiller votre rencontre.</div><div><span class="mono acc">03 / Certifier</span><h2>Gardez la preuve de votre impact.</h2>Validation croisée des codes en fin de séance (+1h créditée) et génération instantanée de votre attestation officielle pour Parcoursup.</div></div>
+ <div class="three"><div><span class="mono acc">01 / S’inscrire</span><h2>Le réseau des pairs.</h2>Définissez vos matières fortes ou vos besoins de soutien. Rejoignez une communauté d’élèves engagés au CDI, au Foyer ou en permanence.</div><div><span class="mono acc">02 / Matcher</span><h2>Aux meilleurs créneaux.</h2>Réservez une séance en un clic. Recevez immédiatement un identifiant de session unique à 6 chiffres pour verrouiller votre rencontre.</div><div><span class="mono acc">03 / Certifier</span><h2>Gardez la preuve de votre impact.</h2>Validation croisée des codes en fin de séance (durée créditée, 2 h au maximum) et génération instantanée de votre attestation officielle pour Parcoursup.</div></div>
  <div class="split" id="vitrine"><div><span class="mono acc">PLATEFORME · AGORA</span><p class="mono">CERTIFICAT (1 / 2) · VALORISER</p><h1>Accélérer et structurer son dossier.</h1><p class="mute">Agora est une plateforme conçue pour aider chaque élève à monter en niveau et à valoriser son altruisme : un suivi horaire infalsifiable, des codes de validation croisés et un export PDF prêt pour votre dossier d’orientation.</p><a class="btn ghost" href="#certificat">Aperçu du certificat &gt;</a></div>
- <div><div class="box glow"><span class="tag">Mathématiques (2nde)</span><span class="tag ok">Validée</span><br>lundi 4 janvier 2027 à 08h30 à 09h25, CDI<p><span class="mono">VOUS AIDEZ</span><br><b>Camille Exemple</b> · 2A · 0 h de tutorat dispensées</p><p class="mono">ID 000000</p></div><p class="mono">Aperçu · exemple fictif</p></div></div>`,
- compte:async()=>`<h1>Se <em>connecter</em></h1><div class="box">${field('email','Email','','email')+field('pw','Mot de passe (6 caractères minimum)','','password')}<button data-a="in">Me connecter</button></div><h2>Pas encore de compte ?</h2><div class="box"><p>Remplissez l’email et le mot de passe ci-dessus, puis :</p>${identity({})}${field('codeacc','Code d’accès donné en classe')}<p><a class="mono" href="#mentions">Comment vos données sont utilisées</a></p><button data-a="up">Créer mon compte</button></div>`,
+ <div><div class="box glow"><span class="tag">Mathématiques (2nde)</span><span class="tag ok">Validée</span><br>lundi 4 janvier 2027 à 08h30 à 09h25, CDI<p><span class="mono">VOTRE TUTEUR</span><br><b>Camille Exemple</b> · 2A · 0 h de tutorat dispensées</p><p class="mono">ID 000000</p></div><p class="mono">Aperçu · exemple fictif</p></div></div>`,
+ connexion:async()=>`<h1>Se <em>connecter</em></h1><div class="box">${field('email','Email','','email')+field('pw','Mot de passe','','password')}<button data-a="in">Me connecter</button><p><a class="mono" href="#oubli">Mot de passe oublié ?</a></p></div>`,
+ oubli:async()=>`<h1>Mot de passe <em>oublié</em></h1><div class="box"><p>Demandez un code de réinitialisation à votre référent Agora, dans votre classe. Il est valable 24 heures et ne sert qu’une fois.</p>${field('email','Email de votre compte','','email')+field('rcode','Code de réinitialisation')+field('pw','Nouveau mot de passe (6 caractères minimum)','','password')+field('pw2','Confirmez le mot de passe','','password')}<button data-a="reset">Changer mon mot de passe</button></div>`,
+ inscription:async()=>`<h1>Créer un <em>compte</em></h1><div class="box">${field('email','Email','','email')+field('pw','Mot de passe (6 caractères minimum)','','password')+identity({})}${field('codeacc','Code d’accès donné en classe')}<p><a class="mono" href="#mentions">Comment vos données sont utilisées</a></p><button data-a="up">Créer mon compte</button></div>`,
  trouver:()=>request('trouver'),
  aider:()=>request('aider'),
- seances:async()=>{const d=await stats(),bin=ok(await db.rpc('mes_binomes'));const avec=x=>{const q=bin.find(y=>y.seance_id===x.id);return q?`<p><span class="mono">${x.tuteur===user.id?'VOUS AIDEZ':'VOTRE TUTEUR'}</span><br><b>${esc(q.prenom)} ${esc(q.nom)}</b> · ${esc(q.classe)} · ${duree(q.minutes)} de tutorat dispensées</p>`:'<p class="mute">Compte supprimé</p>'};return '<h1>Mes <em>séances</em></h1>'+(d.all.map(x=>{const v=x.tuteur_ok&&x.eleve_ok,me_=x.tuteur===user.id?x.tuteur_ok:x.eleve_ok;return `<div class="box"><span class="tag">${esc(x.matiere)}</span><span class="tag ${v?'ok':''}">${x.annulee?'Annulée':v?'Validée':me_?'En attente de l’autre élève':'À valider'}</span><br>${creneau(x.debut,x.fin)}, ${esc(x.lieu)}<br>${avec(x)}<span class="mono">ID ${esc(x.code)}</span>${x.annulee||v?'':`<br><button class="ghost" data-a="cancel" data-id="${x.id}">Annuler la séance</button>`}</div>`}).join('')||'<p class="mute">Aucune séance pour l’instant.</p>')+`<div class="box">${field('code','Valider une séance : identifiant à 6 chiffres')}<button data-a="valid">Valider ma présence</button></div>`},
+ seances:async()=>{const d=await stats(),bin=ok(await db.rpc('mes_binomes'));const avec=x=>{const q=bin.find(y=>y.seance_id===x.id);return q?`<p><span class="mono">${x.tuteur===user.id?'VOUS AIDEZ':'VOTRE TUTEUR'}</span><br><b>${esc(q.prenom)} ${esc(q.nom)}</b> · ${esc(q.classe)} ${x.eleve===user.id?` · ${duree(q.minutes)} de tutorat dispensées`:''}${q.description?`<br><span class="mute">${esc(q.description)}</span>`:''}</p>`:'<p class="mute">Compte supprimé</p>'};return '<h1>Mes <em>séances</em></h1>'+(d.all.map(x=>{const v=x.tuteur_ok&&x.eleve_ok&&!x.suspendue,me_=x.tuteur===user.id?x.tuteur_ok:x.eleve_ok;return `<div class="box"><span class="tag">${esc(x.matiere)}</span><span class="tag ${v?'ok':''}">${x.annulee?'Annulée':x.suspendue?'Validation suspendue':v?'Validée':me_?'En attente de l’autre élève':'À valider'}</span><br>${creneau(x.debut,x.fin)}, ${esc(x.lieu)}<br>${avec(x)}<span class="mono">ID ${esc(x.code)}</span>${x.annulee||(x.tuteur_ok&&x.eleve_ok)?'':`<br><button class="ghost" data-a="cancel" data-id="${x.id}">Annuler la séance</button>`}</div>`}).join('')||'<p class="mute">Aucune séance pour l’instant.</p>')+`<div class="box">${field('code','Valider une séance : identifiant à 6 chiffres')}<button data-a="valid">Valider ma présence</button></div>`},
  certificat:async()=>{const d=await stats();return `<h1>Mon <em>certificat</em></h1>${figures(d)}<button data-a="gen">Générer mon certificat</button>`},
- profil:async()=>{const tags=t=>(t||'Aucune').split(', ').map(x=>`<span class="tag">${esc(x)}</span>`).join('');return `<h1>Mon <em>profil</em></h1>${me?figures(await stats())+`<p>À l’aise : ${tags(me.good)}<br>Besoin d’aide : ${tags(me.need)}</p>`:''}<div class="box">${identity(me||{})}<label for="desc">Description</label><textarea id="desc" rows="3">${esc(me?.description)}</textarea><button data-a="profile">Enregistrer</button><button class="ghost" data-a="out">Me déconnecter</button><button class="ghost" data-a="delete">Supprimer mon compte</button></div>`}
+ profil:async()=>{const tags=t=>(t||'Aucune').split(', ').map(x=>`<span class="tag">${esc(x)}</span>`).join('');return `<h1>Mon <em>profil</em></h1>${me?figures(await stats())+`<p>À l’aise : ${tags(me.good)}<br>Besoin d’aide : ${tags(me.need)}</p>`:''}<div class="box">${identity(me||{})}${me?'<p class="mute">Prénom, nom et classe gelés. Pour les modifier, demandez le code à l’administrateur.</p>':''}<label for="desc">Description (visible par vos binômes)</label><textarea id="desc" rows="3">${esc(me?.description)}</textarea><button data-a="profile">Enregistrer</button><button class="ghost" data-a="out">Me déconnecter</button></div>${me?`<details class="box"><summary>Modifier mon prénom, mon nom ou ma classe</summary>${field('p2','Prénom',me.prenom)}${field('n2','Nom',me.nom)}<label for="c2">Classe</label><select id="c2">${CLASSES.map(c=>`<option ${c===me.classe?'selected':''}>${c}</option>`).join('')}</select>${field('cadm','Code donné par l’administrateur','','password')}<button data-a="identite">Modifier</button></details>`:''}<details class="danger"><summary>Options du compte</summary><button class="rouge" data-a="delete">Supprimer mon compte</button></details>`}
 };
 const mono=f=>`<svg viewBox="0 0 64 64" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 52L27.5 14Q32 8 36.5 14L41 25M46.5 38.5L52 52" stroke="#0D1B17"/><path d="M21 43L49 18M36 18H49V31" stroke="${f}"/></svg>`;
 function feuille(c,spec){
@@ -229,48 +262,116 @@ async function certificate(){
  const c=ok(await db.rpc('creer_certificat'));
  if(!c?.numero)throw Error('Aucune heure validée : le certificat sera disponible après votre première séance.');
  const el=document.createElement('div');el.id='cert';
- el.innerHTML=`<button data-a="print">Imprimer / Enregistrer en PDF</button><button class="ghost" data-a="close">Fermer</button>`+feuille(c,SPECIMEN);
+ el.innerHTML=`<button data-a="pdf">Télécharger en PDF</button><button data-a="print">Imprimer</button><button class="ghost" data-a="close">Fermer</button>`+feuille(c,SPECIMEN);
  document.body.append(el);
 }
+// PDF : on recopie le certificat affiché sur un canvas, puis on l'enferme dans une page A4
+async function telecharger(){
+ const src=document.querySelector('#cert .pg'),pg=src.cloneNode(true);
+ const hote=document.createElement('div');hote.style.cssText='position:fixed;left:-10000px;top:0';
+ pg.style.transform='none';hote.append(pg);$('cert').append(hote);
+ try{
+  await document.fonts.ready;
+  const o=pg.getBoundingClientRect(),K=3,cv=document.createElement('canvas');
+  cv.width=Math.round(o.width*K);cv.height=Math.round(o.height*K);
+  const g=cv.getContext('2d');g.scale(K,K);
+  const boite=e=>{const r=e.getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.width,r.height]};
+  const image=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+  const police=s=>{g.font=`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;g.fillStyle=s.color};
+  async function dessiner(e){
+   const s=getComputedStyle(e),[x,y,w,h]=boite(e);
+   if(e.classList.contains('spec')){
+    g.save();police(s);g.textAlign='center';g.textBaseline='middle';
+    g.translate(e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2);g.rotate(-20*Math.PI/180);g.fillText(e.textContent,0,0);g.restore();return;
+   }
+   if(e.tagName==='IMG'){await e.decode();g.save();g.globalCompositeOperation='multiply';g.drawImage(e,x,y,w,h);g.restore();return}
+   if(e.tagName.toLowerCase()==='svg'){
+    const c=e.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',w*K);c.setAttribute('height',h*K);c.removeAttribute('style');
+    const i=await image('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c)));
+    g.save();g.globalAlpha=+s.opacity;g.drawImage(i,x,y,w,h);g.restore();return;
+   }
+   const rayon=parseFloat(s.borderTopLeftRadius)||0,trace=()=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,rayon):g.rect(x,y,w,h)};
+   if(s.backgroundColor!=='rgba(0, 0, 0, 0)'){g.fillStyle=s.backgroundColor;trace();g.fill()}
+   const bords=['Top','Right','Bottom','Left'].map(c=>[parseFloat(s['border'+c+'Width'])||0,s['border'+c+'Color']]);
+   if(bords.every(b=>b[0])){g.lineWidth=bords[0][0];g.strokeStyle=bords[0][1];trace();g.stroke()}
+   else bords.forEach(([t,c],n)=>{if(t){g.fillStyle=c;g.fillRect(n===1?x+w-t:x,n===2?y+h-t:y,n%2?t:w,n%2?h:t)}});
+   for(const n of e.childNodes){
+    if(n.nodeType===1){await dessiner(n);continue}
+    if(n.nodeType!==3)continue;
+    police(s);g.textAlign='left';g.textBaseline='alphabetic';
+    const m=g.measureText('Mg'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
+    const r=document.createRange();let i=0;
+    for(const car of n.textContent){
+     r.setStart(n,i);r.setEnd(n,i+=car.length);
+     const b=r.getClientRects()[0];
+     if(b&&car.trim())g.fillText(car,b.left-o.left,b.top-o.top+(b.height+asc-desc)/2);
+    }
+   }
+  }
+  g.fillStyle='#F7F7F5';g.fillRect(0,0,o.width,o.height);
+  await dessiner(pg);
+  const jpg=atob(cv.toDataURL('image/jpeg',.95).split(',')[1]);
+  const flux='q 841.89 0 0 595.28 0 0 cm /I Do Q';
+  const objets=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',
+   '<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+   `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`,
+   `<</Length ${flux.length}>>\nstream\n${flux}\nendstream`];
+  let pdf='%PDF-1.4\n';const pos=objets.map((t,i)=>{const p=pdf.length;pdf+=`${i+1} 0 obj\n${t}\nendobj\n`;return p});
+  const xref=pdf.length;
+  pdf+=`xref\n0 6\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'}));
+  a.download='certificat-agora.pdf';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }finally{hote.remove()}
+}
 const names={accueil:'Accueil',trouver:'Trouver un tuteur',aider:'Aider un élève',seances:'Mes séances',certificat:'Mon certificat'};
-function theme(){const r=document.documentElement,l=r.dataset.theme!=='light';r.dataset.theme=l?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}
- const b=$('theme');b.textContent=l?'☾':'☀';b.ariaLabel=l?'Passer en mode nuit':'Passer en mode jour'}
+function theme(jour){const r=document.documentElement,l=typeof jour==='boolean'?jour:r.dataset.theme!=='light';r.dataset.theme=l?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}
+ $('theme').setAttribute('aria-checked',l)}
+// On peut cliquer sur l'interrupteur ou le faire glisser
+let glisse=null,aGlisse=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#theme');aGlisse=false;glisse=b?e.clientX:null;b?.setPointerCapture(e.pointerId)});
+document.addEventListener('pointerup',e=>{if(glisse===null)return;const d=e.clientX-glisse;glisse=null;if(Math.abs(d)>8){aGlisse=true;theme(d>0)}});
 async function go(id){if(!$(id)){history.pushState(null,'','#accueil');await render()}$(id).scrollIntoView({behavior:'smooth'})}
 let tour=0; // ignore un affichage dépassé par un clic plus récent
 async function render(){
  const ici=++tour;
  let p=location.hash.slice(1);if(!pages[p])p='accueil';
- if(!user&&p!=='mentions'&&p!=='accueil'&&p!=='verifier')p='compte';
- if(user&&!me&&p!=='mentions'&&p!=='accueil'&&p!=='verifier')p='profil';
- if(user&&p==='compte')p='profil';
- if(p==='admin'&&!admin)p='accueil';
+ if(!user&&p!=='mentions'&&p!=='accueil'&&p!=='verifier'&&p!=='referents'&&p!=='inscription'&&p!=='oubli')p='connexion';
+ if(user&&!me&&p!=='mentions'&&p!=='accueil'&&p!=='verifier'&&p!=='referents')p='profil';
+ if(user&&(p==='connexion'||p==='inscription'||p==='oubli'))p='profil';
+ if(p==='gestion'&&!admin&&!classeGeree)p='accueil';
  const link=(k,n,c='')=>`<a class="${c}" href="#${k}" ${k===p?'aria-current="page"':''}>${n}</a>`;
  $('cert')?.remove();
  const light=document.documentElement.dataset.theme==='light';
- const tog=`<button id="theme" onclick="theme()" aria-label="${light?'Passer en mode nuit':'Passer en mode jour'}">${light?'☾':'☀'}</button>`;
- $('nav').innerHTML=link('accueil','<svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="M12 52L27.5 14C28.3 12 30.2 11 32 11C33.8 11 35.7 12 36.5 14L41 25M46.5 38.5L52 52" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 43L49 18M49 18H36M49 18V31" stroke="#8CE68C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>AGORA ST-JO','brand')+(user?Object.entries(names).slice(1).map(([k,n])=>link(k,n)).join('')+link('verifier','Vérifier')+link('mentions','À propos')+(admin?link('admin','Admin'):'')+link('profil','Mon profil','end'):`<button onclick="go('how')">Fonctionnement</button><button onclick="go('vitrine')">Certificats</button>`+link('mentions','À propos')+link('verifier','Vérifier')+link('compte','Espace Élève ↗','end')+link('compte','Rejoindre ↗','btn'))+tog;
+ const tog=`<button id="theme" class="switch" role="switch" aria-checked="${light}" aria-label="Mode jour" onclick="if(!aGlisse)theme();aGlisse=false"><span class="nuit">☾ Nuit</span><i></i><span class="jour">☀ Jour</span></button>`;
+ $('nav').innerHTML=link('accueil','<svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="M12 52L27.5 14C28.3 12 30.2 11 32 11C33.8 11 35.7 12 36.5 14L41 25M46.5 38.5L52 52" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 43L49 18M49 18H36M49 18V31" stroke="#8CE68C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>AGORA ST-JO','brand')+(user?Object.entries(names).slice(1).map(([k,n])=>link(k,n)).join('')+link('referents','Vos référents')+link('verifier','Vérifier')+link('mentions','À propos')+(admin||classeGeree?link('gestion','Gestion'):'')+`<span class="menu end">${link('profil','Mon profil')}<div><button data-a="out">Se déconnecter</button></div></span>`:`<button onclick="go('how')">Fonctionnement</button><button onclick="go('vitrine')">Certificats</button>`+link('referents','Vos référents')+link('mentions','À propos')+link('verifier','Vérifier')+link('connexion','Mon profil','end')+link('inscription','Rejoindre ↗','btn'))+tog;
  let h;try{h=await pages[p]()}catch(e){h='<p class="msg">Erreur : '+esc(fr(e))+'</p>'}
  if(ici!==tour)return;
- const no={trouver:'MATCHER',aider:'TRANSMETTRE',seances:'SÉANCES',certificat:'CERTIFIER',profil:'PROFIL',compte:'S’INSCRIRE'}[p];
+ const no={trouver:'MATCHER',aider:'TRANSMETTRE',seances:'SÉANCES',certificat:'CERTIFIER',profil:'PROFIL',connexion:'CONNEXION',inscription:'S’INSCRIRE'}[p];
  h=(no?`<p class="kicker mono">AGORA / ${no}</p>`:'')+h;
  $('app').innerHTML=(msg?`<p class="msg" role="status">${esc(msg)}</p>`:'')+h;msg='';
+ if(p==='profil'&&me){['prenom','nom'].forEach(i=>{if($(i))$(i).readOnly=true});if(CLASSES.includes(me.classe)&&$('classe'))$('classe').disabled=true}
 }
 async function load(){
  user=(await db.auth.getSession()).data.session?.user??null;
  me=user?ok(await db.from('profiles').select('*').eq('id',user.id).maybeSingle()):null;
- admin=user?(await db.rpc('is_admin')).data===true:false;
+ const role=user?(await db.rpc('mon_role')).data:null;
+ admin=!!role?.admin;classeGeree=role?.classe??null;
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||!b.dataset.a)return;const a=b.dataset.a;
  if(a==='print')return print();
+ if(a==='pdf'){b.disabled=true;await telecharger().catch(()=>alert('Le PDF n’a pas pu être créé. Utilisez « Imprimer ».'));b.disabled=false;return}
  if(a==='close')return $('cert').remove();
  if(a==='gen'){b.disabled=true;await certificate().catch(x=>alert('Erreur : '+fr(x)));b.disabled=false;return}
- const questions={take:'Confirmer que vous aiderez cet élève sur ce créneau ?',cancel:'Annuler cette séance ?',delete:'Supprimer définitivement votre compte et vos certificats ?'};
+ const questions={gvalid:'Valider cette séance à la place des deux élèves ?',gsusp:'Suspendre la validation de cette séance ? Les certificats qui la comptent seront annulés.',ref:'Modifier le rôle de référent de cet élève ?',take:'Confirmer que vous aiderez cet élève sur ce créneau ?',cancel:'Annuler cette séance ?',code:'Créer un code de réinitialisation ? Vérifiez que la demande vient bien de cet élève.',rename:'Corriger les informations de cet élève ?',delete:'Supprimer définitivement votre compte et vos certificats ?'};
  if(questions[a]&&!confirm(questions[a]))return;
  b.disabled=true;
- if(a==='check'){const r=await db.rpc('verifier_certificat',{p_numero:val('num')}),c=r.data?.[0];$('res').textContent=r.error?'Erreur : '+fr(r.error):c?.revoque_le?`Certificat ANNULÉ le ${new Date(c.revoque_le).toLocaleDateString('fr-FR')} : une séance qu’il comptait a été annulée. Il n’est plus valable.`:c?`Certificat authentique : ${c.prenom} ${c.nom} (${c.classe}), ${duree(c.minutes)} auprès de ${c.eleves} élève${c.eleves>1?'s':''}, délivré le ${new Date(c.cree_le).toLocaleDateString('fr-FR')}.${SPECIMEN?' Spécimen : sans valeur officielle.':''}`:'Aucun certificat avec ce numéro.';b.disabled=false;return}
+ if(a==='check'){const r=await db.rpc('verifier_certificat',{p_numero:val('num')}),c=r.data?.[0];$('res').textContent=r.error?'Erreur : '+fr(r.error):c?.revoque_le?`Certificat ANNULÉ le ${new Date(c.revoque_le).toLocaleDateString('fr-FR')} : séance annulée ou suspendue. Il n’est plus valable.`:c?`Certificat authentique : ${c.prenom} ${c.nom} (${c.classe}), ${duree(c.minutes)} auprès de ${c.eleves} élève${c.eleves>1?'s':''}, délivré le ${new Date(c.cree_le).toLocaleDateString('fr-FR')}.${SPECIMEN?' Spécimen : sans valeur officielle.':''}`:'Aucun certificat avec ce numéro.';b.disabled=false;return}
  try{
   if(a==='in'){ok(await db.auth.signInWithPassword({email:val('email'),password:$('pw').value}));await load();location.hash='profil'}
+  if(a==='reset'){if(!val('email')||!val('rcode'))throw Error('Saisissez votre email et le code.');if($('pw').value!==$('pw2').value)throw Error('Les deux mots de passe sont différents.');if(!ok(await db.rpc('reinitialiser_mot_de_passe',{p_email:val('email'),p_code:val('rcode'),p_mdp:$('pw').value})))throw Error('Email ou code incorrect, ou code expiré. Demandez un nouveau code à votre référent Agora.');msg='Mot de passe modifié : vous pouvez vous connecter.';history.pushState(null,'','#connexion')}
   if(a==='up'){
    const p=readIdentity();
    const d=ok(await db.auth.signUp({email:val('email'),password:$('pw').value,options:{data:{code:val('codeacc')}}}));
@@ -278,16 +379,22 @@ document.addEventListener('click',async e=>{
    ok(await db.from('profiles').insert({id:d.user.id,...p}));await load();location.hash='profil';
   }
   if(a==='out'){await db.auth.signOut();await load();location.hash='accueil'}
-  if(a==='profile'){ok(await db.from('profiles').upsert({id:user.id,...readIdentity(),description:val('desc')}));await load();msg='Profil enregistré.'}
+  if(a==='profile'){ok(await db.from('profiles').upsert({id:user.id,...readIdentity(),...(me?{prenom:me.prenom,nom:me.nom,...(CLASSES.includes(me.classe)?{classe:me.classe}:{})}:{}),description:val('desc')}));await load();msg='Profil enregistré.'}
   if(a==='take')msg=ok(await db.rpc('accepter_demande',{p_id:+b.dataset.id,p_debut:b.dataset.d}))?'Binôme formé : retrouvez-le dans « Mes séances ».':'Ce créneau n’est plus disponible.';
   if(a==='send'){
       if(!val('mat'))throw Error('Choisissez une matière.');
       ok(await db.from('demandes').insert({kind:b.dataset.k,matiere:val('mat'),lieu:val('lieu'),urgent:!!$('urg')?.checked,approfondir:!!$('deep')?.checked,...readSlots()}));msg='Demande envoyée. Si un binôme correspond, il apparaît dans « Mes séances ».';
   }
+  if(a==='code'){const c=b.closest('[data-u]'),k=ok(await db.rpc('admin_code_reset',{p_id:c.dataset.u}));c.querySelector('.msg').textContent='Code : '+k+' (24 h, à remettre en main propre)';b.disabled=false;return}
+  if(a==='ref'){ok(await db.rpc('nommer_referent',{p_id:b.closest('[data-u]').dataset.u,p_oui:!!b.dataset.v}));await load();msg='Rôle mis à jour.'}
+  if(a==='gvalid')msg=ok(await db.rpc('gestion_valider',{p_id:+b.dataset.id}))?'Séance validée.':'Séance annulée ou pas encore terminée.';
+  if(a==='gsusp'){ok(await db.rpc('gestion_suspendre',{p_id:+b.dataset.id}));msg='Validation suspendue.'}
+  if(a==='identite'){if(!ok(await db.rpc('modifier_identite',{p_code:val('cadm'),p_prenom:val('p2'),p_nom:val('n2'),p_classe:val('c2')})))throw Error('Code incorrect.');await load();msg='Informations modifiées. Vos certificats déjà délivrés ne changent pas.'}
+  if(a==='rename'){const c=b.closest('[data-u]'),v=s=>c.querySelector(s).value.trim();msg=ok(await db.rpc('admin_corriger_identite',{p_id:c.dataset.u,p_prenom:v('.p'),p_nom:v('.n'),p_classe:v('.c')}))?'Identité corrigée.':'Aucun changement.';await load()}
   if(a==='del')ok(await db.from('demandes').delete().eq('id',b.dataset.id));
   if(a==='cancel')ok(await db.rpc('annuler_seance',{p_id:+b.dataset.id}));
-  if(a==='delete'){ok(await db.rpc('supprimer_mon_compte'));await db.auth.signOut({scope:'local'});await load();msg='Compte supprimé.';location.hash='accueil'}
-  if(a==='valid')msg=ok(await db.rpc('valider_seance',{p_code:val('code')}))?'Votre présence est enregistrée.':'Identifiant inconnu, séance annulée ou pas encore terminée.';
+  if(a==='delete'){ok(await db.rpc('supprimer_mon_compte'));await db.auth.signOut({scope:'local'});await load();msg='Compte supprimé.';history.pushState(null,'','#accueil')}
+  if(a==='valid')msg=ok(await db.rpc('valider_seance',{p_code:val('code')}))?'Votre présence est enregistrée.':'Identifiant inconnu, séance annulée, suspendue ou pas encore terminée.';
   await render();
  }catch(err){
   let m=$('err');if(!m){m=document.createElement('p');m.id='err';m.className='msg';$('app').prepend(m)}
@@ -296,7 +403,9 @@ document.addEventListener('click',async e=>{
  b.disabled=false;
 });
 document.addEventListener('keydown',e=>{
- const a={email:'in',pw:'in',num:'check',code:'valid'}[e.target.id];
+ const auth=$('app').querySelector('[data-a="up"]')?'up':'in';
+ const r=$('rcode')?'reset':auth;
+ const a={email:r,pw:r,pw2:'reset',rcode:'reset',codeacc:'up',num:'check',code:'valid'}[e.target.id];
  if(e.key==='Enter'&&a)document.querySelector(`button[data-a="${a}"]`).click();
 });
 addEventListener('hashchange',render);
