@@ -324,7 +324,7 @@ const pages = {
         ? ''
         : !x.gerable
           ? '<p class="mute">Votre propre séance : un administrateur ou un autre référent doit la gérer.</p>'
-          : `<br><button class="vert" data-a="gvalid" data-id="${x.id}" ${x.suspendue || (x.terminee && !x.validee) ? '' : 'disabled'}>${!x.suspendue ? 'Valider' : x.terminee ? 'Revalider' : 'Lever la suspension'}</button><button class="jaune" data-a="gsusp" data-id="${x.id}" ${x.suspendue ? 'disabled' : ''}>Suspendre la validation</button><button class="rouge" data-a="cancel" data-id="${x.id}">Annuler</button>`;
+          : `<br><button class="vert" data-a="gvalid" data-id="${x.id}" ${x.suspendue || (x.terminee && !x.validee) ? '' : 'disabled'}>${!x.suspendue ? 'Valider' : x.terminee ? 'Revalider' : 'Lever la suspension'}</button><button class="jaune" data-a="gsusp" data-id="${x.id}" ${x.suspendue ? 'disabled' : ''}>Suspendre la validation</button>${admin ? '' : `<input type="password" class="codea" placeholder="Code pour annuler" aria-label="Code pour annuler" autocomplete="off">`}<button class="rouge" data-a="cancel" data-id="${x.id}">Annuler</button>`;
     return (
       `<h1>Gestion <em>${admin ? 'générale' : esc(classeGeree)}</em></h1><details><summary>Élèves (${el.length})</summary>${el.map(carte).join('')}</details>${admin ? retours(re) : ''}<h2>Séances</h2>` +
       (se
@@ -451,7 +451,8 @@ async function render() {
     p !== 'accueil' &&
     p !== 'verifier' &&
     p !== 'referents' &&
-    p !== 'contact'
+    p !== 'contact' &&
+    p !== 'gestion'
   )
     p = 'profil';
   if (user && (p === 'connexion' || p === 'inscription' || p === 'oubli')) p = 'profil';
@@ -710,7 +711,13 @@ document.addEventListener('click', async (e) => {
     }
     if (a === 'sret') ok(await db.rpc('supprimer_retour', { p_id: +b.dataset.id }));
     if (a === 'del') ok(await db.from('demandes').delete().eq('id', b.dataset.id));
-    if (a === 'cancel') ok(await db.rpc('annuler_seance', { p_id: +b.dataset.id }));
+    if (a === 'cancel') {
+      const champ = b.parentElement.querySelector('.codea');
+      if (champ && !champ.value) throw Error('Saisissez le code d’annulation.');
+      if (!ok(await db.rpc('annuler_seance', { p_id: +b.dataset.id, p_code: champ?.value ?? null })))
+        throw Error(champ ? 'Code incorrect ou annulation non autorisée.' : 'Annulation non autorisée.');
+      msg = 'Séance annulée.';
+    }
     if (a === 'delete') {
       ok(await db.rpc('supprimer_mon_compte'));
       await db.auth.signOut({ scope: 'local' });

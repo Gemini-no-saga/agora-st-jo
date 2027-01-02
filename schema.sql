@@ -57,6 +57,8 @@ create table if not exists public.notifications (
 create table if not exists public.admins (user_id uuid primary key references auth.users on delete cascade);
 -- Comptes Microsoft de l'école qui deviennent administrateurs à leur première connexion
 create table if not exists public.admins_prevus (email text primary key);
+create table if not exists public.enseignants_prevus (email text primary key);
+create table if not exists prive.code_annulation (id boolean primary key default true check (id), hash text not null);
 create table if not exists public.referents (
   user_id uuid primary key references auth.users on delete cascade, classe text not null);
 create table if not exists public.retours (
@@ -68,6 +70,9 @@ create table if not exists public.retours (
   email text check (length(email) <= 254),
   cree_le timestamptz not null default now()
 );
+create table if not exists prive.essais_annulation (
+  user_id uuid primary key references auth.users on delete cascade,
+  essais int not null, depuis timestamptz not null);
 
 -- Hors de portée du site : codes (empreintes uniquement)
 create table if not exists prive.code_inscription (id boolean primary key default true check (id), hash text not null);
@@ -82,6 +87,7 @@ create table if not exists prive.essais_identite (
 -- ============ 2. Fonctions ============
 -- mes_binomes a changé de colonnes : il faut la supprimer avant de la recréer
 drop function if exists public.mes_binomes();
+drop function if exists public.annuler_seance(bigint);
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
@@ -304,12 +310,28 @@ begin
   return found;
 end $$;
 
-create or replace function public.annuler_seance(p_id bigint) returns boolean
+-- Un référent doit saisir le code de l'administrateur. false = refusé (5 essais par heure)
+create or replace function public.annuler_seance(p_id bigint, p_code text default null) returns boolean
 language plpgsql security definer set search_path = '' as $$
+declare n int; h text;
 begin
-  update public.seances s set annulee = true
-  where s.id = p_id and (public.peut_gerer_seance(p_id)
-    or (auth.uid() in (s.tuteur, s.eleve) and not (s.tuteur_ok and s.eleve_ok)));
+  -- Administrateur, ou participant à une séance pas encore validée : sans code
+  if public.is_admin() or exists (select 1 from public.seances
+      where id = p_id and auth.uid() in (tuteur, eleve) and not (tuteur_ok and eleve_ok)) then
+    update public.seances set annulee = true where id = p_id;
+    return found;
+  end if;
+  if not public.peut_gerer_seance(p_id) then return false; end if;
+  insert into prive.essais_annulation as e values (auth.uid(), 1, now())
+  on conflict (user_id) do update set
+    essais = case when e.depuis < now() - interval '1 hour' then 1 else e.essais + 1 end,
+    depuis = case when e.depuis < now() - interval '1 hour' then now() else e.depuis end
+  returning essais into n;
+  if n > 5 then raise exception 'Trop de tentatives : réessayez dans une heure.'; end if;
+  select hash into h from prive.code_annulation;
+  if h is null or extensions.crypt(rtrim(trim(coalesce(p_code, '')), '.'), h) <> h then return false; end if;
+  delete from prive.essais_annulation where user_id = auth.uid();
+  update public.seances set annulee = true where id = p_id;
   return found;
 end $$;
 
@@ -549,6 +571,7 @@ alter table public.admins enable row level security;
 alter table public.admins_prevus enable row level security;
 alter table public.referents enable row level security;
 alter table public.retours enable row level security;
+alter table public.enseignants_prevus enable row level security;
 
 drop policy if exists "mon profil" on public.profiles;
 drop policy if exists "mon profil lecture" on public.profiles;
@@ -578,7 +601,7 @@ grant select on public.seances, public.profiles to service_role;
 
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.verifier_certificat(text), public.reinitialiser_mot_de_passe(text, text, text), public.envoyer_retour(text, text, text, text, text) to anon, authenticated;
-grant execute on function public.is_admin(), public.demandes_ouvertes(), public.accepter_demande(bigint, timestamptz), public.mes_binomes(), public.valider_seance(text), public.annuler_seance(bigint), public.creer_certificat(), public.supprimer_mon_compte(), public.modifier_identite(text, text, text, text), public.mon_role(), public.gestion_eleves(), public.gestion_seances(), public.gestion_valider(bigint), public.gestion_suspendre(bigint), public.admin_corriger_identite(uuid, text, text, text), public.admin_code_reset(uuid), public.nommer_referent(uuid, boolean), public.gestion_retours(), public.supprimer_retour(bigint) to authenticated;
+grant execute on function public.is_admin(), public.demandes_ouvertes(), public.accepter_demande(bigint, timestamptz), public.mes_binomes(), public.valider_seance(text), public.annuler_seance(bigint, text), public.creer_certificat(), public.supprimer_mon_compte(), public.modifier_identite(text, text, text, text), public.mon_role(), public.gestion_eleves(), public.gestion_seances(), public.gestion_valider(bigint), public.gestion_suspendre(bigint), public.admin_corriger_identite(uuid, text, text, text), public.admin_code_reset(uuid), public.nommer_referent(uuid, boolean), public.gestion_retours(), public.supprimer_retour(bigint) to authenticated;
 commit;
 
 -- ============ 5. Réglages à la main (ne jamais publier les valeurs) ============
@@ -587,6 +610,9 @@ commit;
 --   on conflict (id) do update set hash = excluded.hash;
 -- Code pour modifier un prénom, un nom ou une classe (sensible à la casse) :
 --   insert into prive.code_identite (hash) values (extensions.crypt('MON_CODE', extensions.gen_salt('bf')))
+--   on conflict (id) do update set hash = excluded.hash;
+-- Code que les référents saisissent pour annuler une séance :
+--   insert into prive.code_annulation (hash) values (extensions.crypt('MON_CODE', extensions.gen_salt('bf')))
 --   on conflict (id) do update set hash = excluded.hash;
 -- Premier administrateur, après création de son compte :
 --   insert into public.admins select id from auth.users where email = 'ADRESSE';
